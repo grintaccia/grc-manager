@@ -1,0 +1,47 @@
+# =========================
+# GRC Manager — .gitignore
+# =========================
+
+# ----- Environment & Secrets -----
+.env
+frontend/.env
+!.env.example
+
+# ----- Python -----
+backend/venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+*.egg
+.pytest_cache/
+
+# ----- Node / Frontend -----
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+*.local
+
+# ----- macOS -----
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ----- IDE / Editor -----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ----- Docker (runtime data) -----
+postgres_data/
+
+# ----- User uploads (runtime) -----
+backend/uploads/*
+backend/evidence_files/*
+!backend/uploads/.gitkeep
+!backend/evidence_files/.gitkeep
+
+# ----- Dev tools -----
+.opencode/

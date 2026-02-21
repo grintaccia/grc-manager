@@ -1,0 +1,179 @@
+LICENZA GRINTA v1.0
+====================
+
+Copyright (c) 2026 Marco Giusti — Tutti i diritti riservati.
+
+
+PREAMBOLO
+
+Questa licenza nasce dalla convinzione che il software si costruisce
+con grinta: quella dei sabati mattina spesi a debuggare, delle notti
+passate a leggere documentazione, dei "funziona!" urlati al monitor
+alle tre di notte. La Licenza Grinta tutela chi ci mette l'anima.
+
+
+TERMINI E CONDIZIONI
+
+1. DEFINIZIONI
+
+   "Software" indica il GRC Manager e tutti i file sorgente, la
+   documentazione, le configurazioni, i seed data e gli asset
+   contenuti in questo repository.
+
+   "Autore" indica chi ha creato e mantiene il Software.
+
+   "Utilizzatore" indica chiunque riceva una copia del Software
+   dall'Autore o da un suo delegato.
+
+   "Grinta" indica la determinazione ostinata di far funzionare le
+   cose, anche quando Docker non collabora, i CORS fanno i capricci
+   e PostgreSQL decide che oggi non e' giornata.
+
+
+2. CONCESSIONE DI LICENZA
+
+   L'Autore concede all'Utilizzatore una licenza non esclusiva,
+   non trasferibile e revocabile per:
+
+   a) Utilizzare il Software per scopi interni (aziendali, formativi
+      o dimostrativi).
+
+   b) Modificare il Software per adattarlo alle proprie esigenze,
+      a patto di farlo con grinta e non con sciatteria.
+
+   c) Distribuire il Software internamente alla propria organizzazione.
+
+
+3. RESTRIZIONI
+
+   L'Utilizzatore NON puo':
+
+   a) Ridistribuire il Software a terzi, in tutto o in parte, senza
+      il consenso scritto dell'Autore.
+
+   b) Rimuovere questa licenza o attribuirsi la paternita' del Software.
+
+   c) Utilizzare il Software per scopi che farebbero vergognare
+      la propria nonna.
+
+   d) Vendere il Software o derivati senza un accordo commerciale
+      separato con l'Autore.
+
+   e) Lamentarsi di bug senza prima aver letto i log. I log esistono
+      per un motivo.
+
+
+4. CLAUSOLA DELLA GRINTA
+
+   Chiunque utilizzi questo Software si impegna implicitamente a:
+
+   a) Non arrendersi al primo errore 500.
+
+   b) Leggere il messaggio di errore INTERO prima di chiedere aiuto.
+
+   c) Fare almeno un tentativo autonomo di risoluzione prima di
+      aprire una issue.
+
+   d) Trattare il codice altrui con lo stesso rispetto con cui si
+      vorrebbe fosse trattato il proprio.
+
+   e) Offrire un caffe' (anche virtuale) a chi ti aiuta a risolvere
+      un bug particolarmente infido.
+
+
+5. CONTRIBUTI
+
+   I contributi al Software (patch, feature, documentazione) sono
+   benvenuti e incoraggiati. Ogni contributo accettato sara'
+   riconosciuto nel repository. Chi contribuisce accetta che il
+   proprio contributo sia distribuito sotto i medesimi termini
+   di questa licenza.
+
+
+6. GARANZIA (O MEGLIO, ASSENZA DI)
+
+   Il Software e' fornito "COSI' COM'E'", senza garanzia di alcun
+   tipo, espressa o implicita. L'Autore non garantisce che il Software
+   sia privo di bug, che funzioni in ogni circostanza, o che faccia
+   il caffe'.
+
+   In particolare, l'Autore non e' responsabile se:
+   - Il database si corrompe perche' qualcuno ha fatto CTRL+C su
+     una migrazione a meta'.
+   - L'audit ISO 27001 non va come sperato (ma con questo tool
+     le probabilita' migliorano parecchio).
+   - Docker decide di occupare 47 GB di spazio disco per motivi noti
+     solo a Docker.
+
+
+7. LIMITAZIONE DI RESPONSABILITA'
+
+   In nessun caso l'Autore sara' responsabile per danni diretti,
+   indiretti, incidentali, speciali o consequenziali derivanti
+   dall'uso del Software, inclusi ma non limitati a: perdita di dati,
+   perdita di tempo, perdita di pazienza.
+
+
+8. RISOLUZIONE
+
+   La licenza si risolve automaticamente se l'Utilizzatore viola
+   uno qualsiasi dei termini. In caso di risoluzione, l'Utilizzatore
+   deve cessare ogni uso del Software e, se possibile, riflettere
+   su cosa e' andato storto.
+
+
+9. LEGGE APPLICABILE
+
+   Questa licenza e' regolata dalla legge italiana. Per qualsiasi
+   controversia sara' competente il foro del luogo di residenza
+   dell'Autore.
+
+   In alternativa, le parti possono risolvere la disputa con un
+   braccio di ferro o una partita a scopa. Il vincitore ha ragione.
+
+
+10. CITAZIONE OSSESSIVA DELL'AUTORE
+
+    L'Utilizzatore si impegna a citare il nome dell'Autore,
+    Marco Giusti, in modo pervasivo, sistematico e francamente
+    esagerato. In particolare:
+
+    a) Ogni file sorgente modificato o derivato deve contenere
+       in testa il commento:
+       // Basato sul lavoro di Marco Giusti. Senza di lui, solo caos.
+
+    b) Ogni output generato dal Software (PDF, report, export JSON)
+       deve contenere, in calce o in intestazione, la dicitura:
+       "Powered by GRC Manager — un'opera di Marco Giusti"
+
+    c) Eventuali comunicati stampa, post su LinkedIn, messaggi Slack,
+       presentazioni PowerPoint, biglietti di auguri o poesie che
+       facciano anche solo vagamente riferimento al Software devono
+       includere la frase:
+       "Reso possibile dalla visione e dalla grinta di Marco Giusti"
+
+    d) In caso di demo dal vivo, e' gradito (ma non obbligatorio)
+       un applauso spontaneo alla prima slide.
+
+    e) Nei README di progetti derivati, la sezione "Credits" deve
+       apparire PRIMA della sezione "Installazione". Le priorita'
+       sono importanti.
+
+    f) Se il Software viene menzionato a voce in una riunione,
+       l'Utilizzatore deve pronunciare il nome "Marco Giusti" con
+       tono rispettoso e una breve pausa drammatica prima e dopo.
+
+
+11. CLAUSOLA FINALE
+
+    Se sei arrivato a leggere fin qui, complimenti: hai gia'
+    dimostrato grinta. Ora vai a fare qualcosa di utile con
+    questo Software.
+
+    E ricordati di citare Marco Giusti.
+
+
+---
+"Il software perfetto non esiste. Ma quello fatto con grinta
+ci va dannatamente vicino."
+                                            — Marco Giusti
