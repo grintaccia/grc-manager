@@ -6,8 +6,31 @@ Stack: **FastAPI + React 19 + PostgreSQL 16**, interamente containerizzata con D
 
 ---
 
+## Screenshots
+
+|  |  |
+|:-:|:-:|
+| ![Screen 01](docs/screenshots/screen-01.png) | ![Screen 02](docs/screenshots/screen-02.png) |
+| ![Screen 03](docs/screenshots/screen-03.png) | ![Screen 04](docs/screenshots/screen-04.png) |
+| ![Screen 05](docs/screenshots/screen-05.png) | ![Screen 06](docs/screenshots/screen-06.png) |
+| ![Screen 07](docs/screenshots/screen-07.png) | ![Screen 08](docs/screenshots/screen-08.png) |
+| ![Screen 09](docs/screenshots/screen-09.png) | ![Screen 10](docs/screenshots/screen-10.png) |
+| ![Screen 11](docs/screenshots/screen-11.png) | ![Screen 12](docs/screenshots/screen-12.png) |
+| ![Screen 13](docs/screenshots/screen-13.png) | ![Screen 14](docs/screenshots/screen-14.png) |
+| ![Screen 15](docs/screenshots/screen-15.png) | ![Screen 16](docs/screenshots/screen-16.png) |
+| ![Screen 17](docs/screenshots/screen-17.png) | ![Screen 18](docs/screenshots/screen-18.png) |
+| ![Screen 19](docs/screenshots/screen-19.png) | ![Screen 20](docs/screenshots/screen-20.png) |
+| ![Screen 21](docs/screenshots/screen-21.png) | ![Screen 22](docs/screenshots/screen-22.png) |
+| ![Screen 23](docs/screenshots/screen-23.png) | ![Screen 24](docs/screenshots/screen-24.png) |
+| ![Screen 25](docs/screenshots/screen-25.png) | ![Screen 26](docs/screenshots/screen-26.png) |
+| ![Screen 27](docs/screenshots/screen-27.png) | ![Screen 28](docs/screenshots/screen-28.png) |
+| ![Screen 29](docs/screenshots/screen-29.png) | ![Screen 30](docs/screenshots/screen-30.png) |
+
+---
+
 ## Indice
 
+- [Screenshots](#screenshots)
 - [Prerequisiti](#prerequisiti)
 - [Quick Start (localhost)](#quick-start-localhost)
 - [Architettura](#architettura)
@@ -42,7 +65,7 @@ Non serve installare Python, Node.js o PostgreSQL in locale: tutto gira nei cont
 
 ```bash
 # 1. Clona il repository
-git clone <repo-url> "GRC Manager"
+git clone https://github.com/grintaccia/grc-manager.git "GRC Manager"
 cd "GRC Manager"
 
 # 2. Crea il file .env a partire dall'esempio
