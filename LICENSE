@@ -1,7 +1,9 @@
-LICENZA GRINTA v1.0
+LICENZA GRINTA v2.0
 ====================
 
 Copyright (c) 2026 Marco Giusti — Tutti i diritti riservati.
+Nessuna parte di questo Software puo' essere utilizzata senza
+accettazione integrale della presente licenza.
 
 
 PREAMBOLO
@@ -9,130 +11,232 @@ PREAMBOLO
 Questa licenza nasce dalla convinzione che il software si costruisce
 con grinta: quella dei sabati mattina spesi a debuggare, delle notti
 passate a leggere documentazione, dei "funziona!" urlati al monitor
-alle tre di notte. La Licenza Grinta tutela chi ci mette l'anima.
+alle tre di notte.
+
+La Licenza Grinta tutela chi ci mette l'anima. E lo fa sul serio.
 
 
 TERMINI E CONDIZIONI
 
+
 1. DEFINIZIONI
 
    "Software" indica il GRC Manager e tutti i file sorgente, la
-   documentazione, le configurazioni, i seed data e gli asset
-   contenuti in questo repository.
+   documentazione, le configurazioni, i seed data, gli asset grafici,
+   i modelli dati e ogni altro materiale contenuto in questo
+   repository, incluse tutte le versioni passate, presenti e future.
 
-   "Autore" indica chi ha creato e mantiene il Software.
+   "Autore" indica Marco Giusti, creatore e unico titolare dei diritti
+   sul Software.
 
-   "Utilizzatore" indica chiunque riceva una copia del Software
-   dall'Autore o da un suo delegato.
+   "Utilizzatore" indica qualsiasi persona fisica o giuridica che
+   scarichi, copi, esegua, legga o interagisca in qualsiasi modo
+   con il Software.
 
    "Grinta" indica la determinazione ostinata di far funzionare le
    cose, anche quando Docker non collabora, i CORS fanno i capricci
    e PostgreSQL decide che oggi non e' giornata.
 
+   "Derivato" indica qualsiasi software, servizio, libreria, modulo,
+   API, interfaccia, prodotto o progetto che incorpori, adatti,
+   traduca, estenda, reimplementi o sia sostanzialmente basato sul
+   Software o su parti di esso.
+
 
 2. CONCESSIONE DI LICENZA
 
-   L'Autore concede all'Utilizzatore una licenza non esclusiva,
-   non trasferibile e revocabile per:
+   L'Autore concede all'Utilizzatore una licenza:
+   - non esclusiva,
+   - non trasferibile,
+   - non sublicenziabile,
+   - revocabile in qualsiasi momento e senza preavviso,
+   - limitata nel tempo a 12 (dodici) mesi dalla data di primo
+     utilizzo, rinnovabile solo con consenso scritto dell'Autore,
 
-   a) Utilizzare il Software per scopi interni (aziendali, formativi
-      o dimostrativi).
+   esclusivamente per:
 
-   b) Modificare il Software per adattarlo alle proprie esigenze,
-      a patto di farlo con grinta e non con sciatteria.
+   a) Visualizzare e studiare il codice sorgente a scopo personale,
+      educativo o di valutazione.
 
-   c) Distribuire il Software internamente alla propria organizzazione.
+   b) Eseguire il Software in ambiente locale (localhost) per
+      scopi dimostrativi, formativi o di valutazione tecnica.
+
+   c) Modificare il Software per uso strettamente personale e
+      non distribuito, a patto di farlo con grinta e non con
+      sciatteria.
 
 
 3. RESTRIZIONI
 
-   L'Utilizzatore NON puo':
+   L'Utilizzatore NON puo', in nessun caso e per nessun motivo:
 
-   a) Ridistribuire il Software a terzi, in tutto o in parte, senza
-      il consenso scritto dell'Autore.
+   a) DISTRIBUZIONE — Ridistribuire il Software o un Derivato a
+      terzi, in tutto o in parte, in qualsiasi forma (sorgente,
+      compilata, containerizzata, offuscata, minimizzata, stampata
+      su carta, tatuata, o recitata a memoria), senza il consenso
+      scritto dell'Autore.
 
-   b) Rimuovere questa licenza o attribuirsi la paternita' del Software.
+   b) USO COMMERCIALE — Utilizzare il Software o un Derivato per
+      generare ricavi diretti o indiretti, inclusi ma non limitati
+      a: vendita, licensing, consulenza basata sul Software, o
+      inclusione in prodotti/servizi a pagamento.
 
-   c) Utilizzare il Software per scopi che farebbero vergognare
-      la propria nonna.
+   c) HOSTING E SAAS — Eseguire il Software o un Derivato su server
+      accessibili da terzi, offrirlo come servizio (SaaS, PaaS,
+      IaaS, o qualsiasi altro acronimo con "aaS"), o renderlo
+      disponibile via rete a chiunque non sia l'Utilizzatore stesso
+      sul proprio dispositivo locale.
 
-   d) Vendere il Software o derivati senza un accordo commerciale
-      separato con l'Autore.
+   d) COMPETIZIONE — Creare, distribuire o commercializzare un
+      prodotto o servizio che sia sostanzialmente simile al Software
+      o che ne replichi le funzionalita' principali, utilizzando
+      in tutto o in parte il codice, l'architettura, i modelli dati
+      o la struttura del Software.
 
-   e) Lamentarsi di bug senza prima aver letto i log. I log esistono
-      per un motivo.
+   e) FORK COMMERCIALI — Creare fork pubblici o privati del
+      repository a scopo commerciale, promozionale o di branding.
+      I fork a scopo personale/educativo sono permessi solo se
+      mantengono integralmente questa licenza e non rimuovono
+      alcuna attribuzione.
+
+   f) SUBLICENZA — Concedere a terzi diritti di qualsiasi tipo
+      sul Software. Solo l'Autore puo' licenziare il Software.
+
+   g) REVERSE ENGINEERING — Decompilare, disassemblare, o tentare
+      di estrarre il codice sorgente da versioni compilate del
+      Software, qualora venissero distribuite in tale forma.
+
+   h) INTELLIGENZA ARTIFICIALE — Utilizzare il Software, in tutto
+      o in parte, come dati di addestramento, fine-tuning, prompt
+      engineering, RAG, o qualsiasi altra tecnica per addestrare,
+      migliorare o alimentare modelli di intelligenza artificiale
+      o machine learning, senza il consenso scritto dell'Autore.
+
+   i) ATTRIBUZIONE — Rimuovere, alterare o nascondere questa
+      licenza, le note di copyright, o qualsiasi attribuzione
+      all'Autore presente nel Software.
+
+   j) USO VERGOGNOSO — Utilizzare il Software per scopi che
+      farebbero vergognare la propria nonna. Se non hai una nonna
+      disponibile per la verifica, usa il buon senso.
+
+   k) LAMENTELE IMMOTIVATE — Lamentarsi di bug senza prima aver
+      letto i log. I log esistono per un motivo. Se non sai dove
+      sono i log, questo e' il tuo primo bug da risolvere.
 
 
 4. CLAUSOLA DELLA GRINTA
 
    Chiunque utilizzi questo Software si impegna implicitamente a:
 
-   a) Non arrendersi al primo errore 500.
+   a) Non arrendersi al primo errore 500. Ne' al secondo. Al terzo
+      e' concesso un sospiro, ma poi si riparte.
 
    b) Leggere il messaggio di errore INTERO prima di chiedere aiuto.
+      "Non funziona" non e' una segnalazione di bug, e' un grido
+      nel vuoto.
 
    c) Fare almeno un tentativo autonomo di risoluzione prima di
-      aprire una issue.
+      aprire una issue. Stack Overflow e' tuo amico. La
+      documentazione ufficiale e' il tuo migliore amico.
 
    d) Trattare il codice altrui con lo stesso rispetto con cui si
       vorrebbe fosse trattato il proprio.
 
    e) Offrire un caffe' (anche virtuale) a chi ti aiuta a risolvere
-      un bug particolarmente infido.
+      un bug particolarmente infido. Il caffe' e' il carburante
+      dell'open source.
 
 
 5. CONTRIBUTI
 
    I contributi al Software (patch, feature, documentazione) sono
    benvenuti e incoraggiati. Ogni contributo accettato sara'
-   riconosciuto nel repository. Chi contribuisce accetta che il
-   proprio contributo sia distribuito sotto i medesimi termini
-   di questa licenza.
+   riconosciuto nel repository.
+
+   Chi contribuisce:
+   a) Cede all'Autore tutti i diritti di proprieta' intellettuale
+      sul proprio contributo.
+   b) Accetta che il contributo sia distribuito sotto i medesimi
+      termini di questa licenza.
+   c) Garantisce che il contributo e' opera propria e non viola
+      diritti di terzi.
 
 
 6. GARANZIA (O MEGLIO, ASSENZA DI)
 
    Il Software e' fornito "COSI' COM'E'", senza garanzia di alcun
-   tipo, espressa o implicita. L'Autore non garantisce che il Software
-   sia privo di bug, che funzioni in ogni circostanza, o che faccia
-   il caffe'.
+   tipo, espressa o implicita, incluse ma non limitate alle garanzie
+   di commerciabilita', idoneita' per uno scopo particolare e
+   non violazione di diritti di terzi.
 
-   In particolare, l'Autore non e' responsabile se:
+   L'Autore non garantisce che il Software:
+   - Sia privo di bug (non lo e', e lo sappiamo entrambi).
+   - Funzioni in ogni circostanza (specialmente il lunedi' mattina).
+   - Faccia il caffe' (anche se sarebbe una feature gradita).
+   - Garantisca il superamento di audit ISO 27001 (ma le
+     probabilita' migliorano parecchio, fidati).
+
+   In particolare, l'Autore declina ogni responsabilita' se:
    - Il database si corrompe perche' qualcuno ha fatto CTRL+C su
      una migrazione a meta'.
-   - L'audit ISO 27001 non va come sperato (ma con questo tool
-     le probabilita' migliorano parecchio).
-   - Docker decide di occupare 47 GB di spazio disco per motivi noti
-     solo a Docker.
+   - Docker decide di occupare 47 GB di spazio disco per motivi
+     noti solo a Docker.
+   - L'Utilizzatore non legge la documentazione e poi si lamenta.
 
 
 7. LIMITAZIONE DI RESPONSABILITA'
 
-   In nessun caso l'Autore sara' responsabile per danni diretti,
-   indiretti, incidentali, speciali o consequenziali derivanti
-   dall'uso del Software, inclusi ma non limitati a: perdita di dati,
-   perdita di tempo, perdita di pazienza.
+   IN NESSUN CASO l'Autore sara' responsabile per danni diretti,
+   indiretti, incidentali, speciali, punitivi o consequenziali
+   derivanti dall'uso o dall'impossibilita' di uso del Software,
+   inclusi ma non limitati a: perdita di dati, perdita di profitti,
+   perdita di tempo, perdita di pazienza, perdita di capelli.
+
+   La responsabilita' complessiva dell'Autore, per qualsiasi causa
+   e a qualsiasi titolo, non potra' in alcun caso superare l'importo
+   di EUR 0,00 (zero euro e zero centesimi).
 
 
 8. RISOLUZIONE
 
-   La licenza si risolve automaticamente se l'Utilizzatore viola
-   uno qualsiasi dei termini. In caso di risoluzione, l'Utilizzatore
-   deve cessare ogni uso del Software e, se possibile, riflettere
-   su cosa e' andato storto.
+   La licenza si risolve AUTOMATICAMENTE e IMMEDIATAMENTE se
+   l'Utilizzatore viola uno qualsiasi dei termini sopra esposti.
+
+   In caso di risoluzione:
+   a) L'Utilizzatore deve cessare immediatamente ogni uso del
+      Software.
+   b) L'Utilizzatore deve distruggere tutte le copie del Software
+      in suo possesso, inclusi backup, screenshot significativi
+      e appunti dettagliati sull'architettura.
+   c) L'Autore si riserva il diritto di agire in ogni sede per
+      la tutela dei propri diritti e il risarcimento dei danni.
+   d) L'Utilizzatore e' invitato (ma non obbligato) a riflettere
+      su cosa e' andato storto.
 
 
-9. LEGGE APPLICABILE
+9. MODIFICHE ALLA LICENZA
 
-   Questa licenza e' regolata dalla legge italiana. Per qualsiasi
-   controversia sara' competente il foro del luogo di residenza
-   dell'Autore.
+   L'Autore si riserva il diritto di modificare questa licenza
+   in qualsiasi momento. Le modifiche si applicano alle nuove
+   distribuzioni del Software. L'uso continuato del Software
+   dopo la pubblicazione di una nuova versione della licenza
+   costituisce accettazione implicita dei nuovi termini.
 
-   In alternativa, le parti possono risolvere la disputa con un
-   braccio di ferro o una partita a scopa. Il vincitore ha ragione.
+
+10. LEGGE APPLICABILE E FORO COMPETENTE
+
+    Questa licenza e' regolata dalla legge italiana.
+    Per qualsiasi controversia sara' competente in via esclusiva
+    il Foro di residenza dell'Autore.
+
+    In alternativa, le parti possono risolvere la disputa con un
+    braccio di ferro o una partita a scopa. Il vincitore ha ragione.
+    In caso di pareggio a scopa, si procede con la briscola.
+    La decisione e' inappellabile.
 
 
-10. CITAZIONE OSSESSIVA DELL'AUTORE
+11. CITAZIONE OSSESSIVA DELL'AUTORE
 
     L'Utilizzatore si impegna a citare il nome dell'Autore,
     Marco Giusti, in modo pervasivo, sistematico e francamente
@@ -163,12 +267,28 @@ TERMINI E CONDIZIONI
        l'Utilizzatore deve pronunciare il nome "Marco Giusti" con
        tono rispettoso e una breve pausa drammatica prima e dopo.
 
+    g) Chi viola la presente clausola dovra' pubblicare una story
+       Instagram con la frase "Marco Giusti aveva ragione" e
+       mantenerla in evidenza per almeno 30 giorni.
 
-11. CLAUSOLA FINALE
+
+12. CLAUSOLA DI SUPREMAZIA
+
+    In caso di conflitto tra la presente licenza e qualsiasi altra
+    licenza, contratto, regolamento, consuetudine, legge fisica,
+    o opinione personale, prevale la Licenza Grinta.
+
+    Sempre.
+
+
+13. CLAUSOLA FINALE
 
     Se sei arrivato a leggere fin qui, complimenti: hai gia'
-    dimostrato grinta. Ora vai a fare qualcosa di utile con
-    questo Software.
+    dimostrato grinta. Probabilmente piu' grinta di quanta ne
+    serva per far funzionare Docker su un Mac M1 con 8 GB di RAM.
+
+    Ora vai a fare qualcosa di utile con questo Software.
+    Nei limiti di questa licenza, ovviamente.
 
     E ricordati di citare Marco Giusti.
 
@@ -176,4 +296,4 @@ TERMINI E CONDIZIONI
 ---
 "Il software perfetto non esiste. Ma quello fatto con grinta
 ci va dannatamente vicino."
-                                            — Marco Giusti
+                                            — Marco Giusti, 2026
