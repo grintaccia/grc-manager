@@ -198,6 +198,97 @@ async def bulk_upload_evidence(
 
 # ── List / Download / Delete ─────────────────────────────────────────
 
+# ── Manual evidence (link / note, no file) ───────────────────────────
+
+@router.post(
+    "/controls/{control_id}/evidence/manual",
+    response_model=schemas.EvidenceSchema,
+)
+async def create_manual_evidence(
+    control_id: str,
+    payload: schemas.EvidenceCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(dependencies.get_current_user),
+):
+    """Create evidence without file upload — URL link and/or text note."""
+    if current_user.role == models.Role.VIEWER:
+        raise HTTPException(status_code=403, detail="Not authorized to create evidence")
+
+    if payload.control_id != control_id:
+        raise HTTPException(status_code=400, detail="control_id in body does not match URL")
+
+    control = db.query(models.Control).filter(models.Control.id == control_id).first()
+    if not control:
+        raise HTTPException(status_code=404, detail="Control not found")
+
+    if not payload.url and not payload.notes:
+        raise HTTPException(status_code=400, detail="Provide at least a URL or a note")
+
+    db_evidence = models.Evidence(
+        title=payload.title,
+        url=payload.url,
+        notes=payload.notes,
+        control_id=control_id,
+        collected_by=current_user.full_name,
+        valid_until=payload.valid_until,
+        is_automated=False,
+    )
+    db.add(db_evidence)
+    db.commit()
+    db.refresh(db_evidence)
+
+    log_activity(
+        db,
+        action="created",
+        entity_type="evidence",
+        entity_id=str(db_evidence.id),
+        entity_title=payload.title,
+        user_email=current_user.email,
+        details=f"Manual evidence for control {control_id}" + (
+            f" (link)" if payload.url else " (note)"
+        ),
+    )
+
+    return db_evidence
+
+
+@router.patch("/evidence/{evidence_id}", response_model=schemas.EvidenceSchema)
+async def update_evidence(
+    evidence_id: int,
+    payload: schemas.EvidenceUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(dependencies.get_current_user),
+):
+    """Partial update — title, url, notes, valid_until."""
+    if current_user.role == models.Role.VIEWER:
+        raise HTTPException(status_code=403, detail="Not authorized to update evidence")
+
+    db_evidence = db.query(models.Evidence).filter(models.Evidence.id == evidence_id).first()
+    if not db_evidence:
+        raise HTTPException(status_code=404, detail="Evidence not found")
+
+    update_data = payload.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(db_evidence, field, value)
+
+    db.commit()
+    db.refresh(db_evidence)
+
+    log_activity(
+        db,
+        action="updated",
+        entity_type="evidence",
+        entity_id=str(evidence_id),
+        entity_title=db_evidence.title,
+        user_email=current_user.email,
+        details=f"Updated fields: {', '.join(update_data.keys())}",
+    )
+
+    return db_evidence
+
+
+# ── List / Download / Delete ─────────────────────────────────────────
+
 @router.get("/controls/{control_id}/evidence", response_model=List[schemas.EvidenceSchema])
 async def list_evidence(
     control_id: str,

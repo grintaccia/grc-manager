@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { Control } from "@/types"
@@ -9,9 +10,24 @@ import { Button } from "@/components/ui/button"
 import { Search, Filter } from "lucide-react"
 import { Link } from "react-router-dom"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
+
+const statusLabels: Record<string, string> = {
+    NOT_STARTED: 'controls.statusLabels.notStarted',
+    IN_PROGRESS: 'controls.statusLabels.inProgress',
+    IMPLEMENTED: 'controls.statusLabels.implemented',
+    VERIFIED: 'controls.statusLabels.verified',
+}
+
+const domainLabels: Record<string, string> = {
+    Organizational: 'controls.domains.organizational',
+    People: 'controls.domains.people',
+    Physical: 'controls.domains.physical',
+    Technological: 'controls.domains.technological',
+}
 
 export default function Controls() {
+    const { t } = useTranslation()
     const [search, setSearch] = useState("")
     const [statusFilter, setStatusFilter] = useState<string | null>(null)
     const [domainFilter, setDomainFilter] = useState<string | null>(null)
@@ -47,15 +63,15 @@ export default function Controls() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">Controls</h2>
-                <PageHelp content={pageHelp.controls} pageKey="controls" />
+                <h2 className="text-3xl font-bold tracking-tight">{t('controls.title')}</h2>
+                <PageHelp content={getPageHelp().controls} pageKey="controls" />
             </div>
 
             <div className="flex items-center gap-4">
                 <div className="relative flex-1 max-w-sm">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
-                        placeholder="Search controls..."
+                        placeholder={t('controls.searchPlaceholder')}
                         className="pl-8"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -73,7 +89,7 @@ export default function Controls() {
             {showFilters && (
                 <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium text-muted-foreground w-16">Domain:</span>
+                        <span className="text-sm font-medium text-muted-foreground w-16">{t('controls.domain')}:</span>
                         {["Organizational", "People", "Physical", "Technological"].map((d) => (
                             <Badge
                                 key={d}
@@ -81,12 +97,12 @@ export default function Controls() {
                                 className="cursor-pointer"
                                 onClick={() => setDomainFilter(domainFilter === d ? null : d)}
                             >
-                                {d}
+                                {t(domainLabels[d])}
                             </Badge>
                         ))}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium text-muted-foreground w-16">Status:</span>
+                        <span className="text-sm font-medium text-muted-foreground w-16">{t('controls.status')}:</span>
                         {["NOT_STARTED", "IN_PROGRESS", "IMPLEMENTED", "VERIFIED"].map((s) => (
                             <Badge
                                 key={s}
@@ -94,7 +110,7 @@ export default function Controls() {
                                 className="cursor-pointer"
                                 onClick={() => setStatusFilter(statusFilter === s ? null : s)}
                             >
-                                {s.replace("_", " ")}
+                                {t(statusLabels[s])}
                             </Badge>
                         ))}
                     </div>
@@ -104,7 +120,7 @@ export default function Controls() {
                             size="sm"
                             onClick={() => { setDomainFilter(null); setStatusFilter(null); }}
                         >
-                            Clear filters
+                            {t('controls.clearFilters')}
                         </Button>
                     )}
                 </div>
@@ -112,12 +128,12 @@ export default function Controls() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>ISO 27001 Annex A Controls</CardTitle>
+                    <CardTitle>{t('controls.tableTitle')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="space-y-4">
-                        {isLoading && <div>Loading controls...</div>}
-                        {!isLoading && filteredControls?.length === 0 && <div>No controls found.</div>}
+                        {isLoading && <div>{t('controls.loading')}</div>}
+                        {!isLoading && filteredControls?.length === 0 && <div>{t('controls.noResults')}</div>}
 
                         <div className="grid grid-cols-1 gap-4">
                             {filteredControls?.map(control => (
@@ -131,9 +147,9 @@ export default function Controls() {
                                         <p className="text-sm text-muted-foreground line-clamp-1">{control.description}</p>
                                     </div>
                                     <div className="flex items-center gap-4">
-                                        <Badge variant={getStatusVariant(control.status)}>{control.status.replace('_', ' ')}</Badge>
+                                        <Badge variant={getStatusVariant(control.status)}>{t(statusLabels[control.status] || control.status)}</Badge>
                                         <Link to={`/controls/${control.id}`}>
-                                            <Button variant="ghost" size="sm">Details</Button>
+                                             <Button variant="ghost" size="sm">{t('controls.details')}</Button>
                                         </Link>
                                     </div>
                                 </div>

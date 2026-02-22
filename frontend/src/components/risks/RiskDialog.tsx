@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form"
+import { useTranslation } from 'react-i18next'
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import {
@@ -37,9 +38,9 @@ import { useEffect, useState, useMemo } from "react"
     import { X, Search, Shield, CalendarClock, Wand2, Loader2 } from "lucide-react"
 
 const formSchema = z.object({
-    title: z.string().min(2, "Title must be at least 2 characters."),
+    title: z.string().min(2, "Il titolo deve avere almeno 2 caratteri."),
     description: z.string().optional(),
-    asset_id: z.coerce.number().min(1, "Please select an asset"),
+    asset_id: z.coerce.number().min(1, "Seleziona un asset"),
     risk_category_id: z.coerce.number().optional(),
 
     // Threat & Vulnerability
@@ -77,6 +78,7 @@ interface RiskDialogProps {
 }
 
 export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: RiskDialogProps) {
+    const { t } = useTranslation()
     const [controlSearch, setControlSearch] = useState("")
     const [suggestions, setSuggestions] = useState<{
         threats: string[];
@@ -249,19 +251,19 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>{risk ? `Edit Risk ${risk.risk_id ? `(${risk.risk_id})` : ''}` : "Add New Risk"}</DialogTitle>
+                    <DialogTitle>{risk ? t('riskDialog.editTitle', { id: risk.risk_id || '' }) : t('riskDialog.addTitle')}</DialogTitle>
                     <DialogDescription>
-                        {risk ? "Update the detailed risk assessment." : "Identify and assess a new risk using the enhanced form."}
+                        {risk ? t('riskDialog.editDescription') : t('riskDialog.addDescription')}
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
                         <Tabs defaultValue="identification" className="w-full">
                             <TabsList className="grid w-full grid-cols-4">
-                                <TabsTrigger value="identification">Identification</TabsTrigger>
-                                <TabsTrigger value="assessment">Assessment</TabsTrigger>
-                                <TabsTrigger value="treatment">Treatment</TabsTrigger>
-                                <TabsTrigger value="ownership">Ownership</TabsTrigger>
+                                <TabsTrigger value="identification">{t('riskDialog.tabs.identification')}</TabsTrigger>
+                                <TabsTrigger value="assessment">{t('riskDialog.tabs.assessment')}</TabsTrigger>
+                                <TabsTrigger value="treatment">{t('riskDialog.tabs.treatment')}</TabsTrigger>
+                                <TabsTrigger value="ownership">{t('riskDialog.tabs.ownership')}</TabsTrigger>
                             </TabsList>
 
                             {/* TAB 1: IDENTIFICATION */}
@@ -272,9 +274,9 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                         name="title"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Risk Title</FormLabel>
+                                                <FormLabel>{t('riskDialog.labels.riskTitle')}</FormLabel>
                                                 <FormControl>
-                                                    <Input placeholder="E.g. Database SQL Injection" {...field} />
+                                                    <Input placeholder={t('riskDialog.placeholders.riskTitle')} {...field} />
                                                 </FormControl>
                                                 <FormMessage />
                                             </FormItem>
@@ -285,14 +287,14 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                         name="risk_category_id"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Category</FormLabel>
+                                                <FormLabel>{t('riskDialog.labels.category')}</FormLabel>
                                                 <Select
                                                     onValueChange={(value) => field.onChange(parseInt(value))}
                                                     value={field.value ? String(field.value) : undefined}
                                                 >
                                                     <FormControl>
                                                         <SelectTrigger>
-                                                            <SelectValue placeholder="Select Category" />
+                                                             <SelectValue placeholder={t('riskDialog.placeholders.category')} />
                                                         </SelectTrigger>
                                                     </FormControl>
                                                     <SelectContent>
@@ -312,14 +314,14 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                     name="asset_id"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Related Asset</FormLabel>
+                                            <FormLabel>{t('riskDialog.labels.relatedAsset')}</FormLabel>
                                             <Select
                                                 onValueChange={(value) => field.onChange(parseInt(value))}
                                                 value={field.value ? String(field.value) : undefined}
                                             >
                                                 <FormControl>
                                                     <SelectTrigger>
-                                                        <SelectValue placeholder="Select an asset" />
+                                                         <SelectValue placeholder={t('riskDialog.placeholders.asset')} />
                                                     </SelectTrigger>
                                                 </FormControl>
                                                 <SelectContent>
@@ -340,9 +342,9 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                     name="description"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Description</FormLabel>
+                                             <FormLabel>{t('riskDialog.labels.description')}</FormLabel>
                                             <FormControl>
-                                                <Textarea placeholder="Detailed description of the risk scenario..." {...field} />
+                                                <Textarea placeholder={t('riskDialog.placeholders.description')} {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -355,9 +357,9 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                         name="threat"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Threat</FormLabel>
+                                                <FormLabel>{t('riskDialog.labels.threat')}</FormLabel>
                                                 <FormControl>
-                                                    <Input placeholder="E.g. External hacker, Insider" {...field} />
+                                                    <Input placeholder={t('riskDialog.placeholders.threat')} {...field} />
                                                 </FormControl>
                                                 <FormMessage />
                                             </FormItem>
@@ -368,9 +370,9 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                         name="vulnerability"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Vulnerability</FormLabel>
+                                                <FormLabel>{t('riskDialog.labels.vulnerability')}</FormLabel>
                                                 <FormControl>
-                                                    <Input placeholder="E.g. Unpatched software, Weak password" {...field} />
+                                                    <Input placeholder={t('riskDialog.placeholders.vulnerability')} {...field} />
                                                 </FormControl>
                                                 <FormMessage />
                                             </FormItem>
@@ -389,35 +391,35 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                         className="gap-2"
                                     >
                                         {suggestMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-                                        Suggerisci Minacce & Vulnerabilita'
+                                        {t('riskDialog.ai.suggestThreats')}
                                     </Button>
                                     <p className="text-xs text-muted-foreground mt-1">
-                                        Suggerimenti basati sul tipo di asset{suggestions?.ai_enhanced ? " e AI" : ""}.
-                                        {form.getValues("asset_id") ? "" : " Seleziona prima un asset per suggerimenti mirati."}
+                                        {t('riskDialog.ai.suggestionsBasedOn')}{suggestions?.ai_enhanced ? " e AI" : ""}.
+                                        {form.getValues("asset_id") ? "" : ` ${t('riskDialog.ai.selectAssetFirst')}`}
                                     </p>
 
                                     {suggestions && (
                                         <div className="mt-3 grid grid-cols-2 gap-3">
                                             <div>
-                                                <p className="text-xs font-semibold mb-1.5">Minacce suggerite <span className="text-muted-foreground font-normal">(clicca per applicare)</span></p>
+                                                <p className="text-xs font-semibold mb-1.5">{t('riskDialog.ai.suggestedThreats')} <span className="text-muted-foreground font-normal">{t('riskDialog.ai.clickToApply')}</span></p>
                                                 <div className="space-y-1">
-                                                    {suggestions.threats.map((t, i) => (
+                                                    {suggestions.threats.map((threat, i) => (
                                                         <button
                                                             key={i}
                                                             type="button"
                                                             className="block w-full text-left text-xs px-2 py-1.5 rounded border bg-background hover:bg-primary/10 hover:border-primary/30 transition-colors"
                                                             onClick={() => {
                                                                 const current = form.getValues("threat") || ""
-                                                                form.setValue("threat", current ? `${current}; ${t}` : t, { shouldDirty: true })
+                                                                form.setValue("threat", current ? `${current}; ${threat}` : threat, { shouldDirty: true })
                                                             }}
                                                         >
-                                                            {t}
+                                                            {threat}
                                                         </button>
                                                     ))}
                                                 </div>
                                             </div>
                                             <div>
-                                                <p className="text-xs font-semibold mb-1.5">Vulnerabilita' suggerite <span className="text-muted-foreground font-normal">(clicca per applicare)</span></p>
+                                                <p className="text-xs font-semibold mb-1.5">{t('riskDialog.ai.suggestedVulnerabilities')} <span className="text-muted-foreground font-normal">{t('riskDialog.ai.clickToApply')}</span></p>
                                                 <div className="space-y-1">
                                                     {suggestions.vulnerabilities.map((v, i) => (
                                                         <button
@@ -442,8 +444,8 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                             {/* TAB 2: ASSESSMENT */}
                             <TabsContent value="assessment" className="space-y-4 pt-4">
                                 <div className="p-4 bg-muted rounded-lg mb-4">
-                                    <h4 className="font-semibold mb-2">Current Risk Score: <span className={getScoreColor(currentScore)}>{currentScore}</span></h4>
-                                    <p className="text-sm text-muted-foreground">Based on the likelihood of occurrence and the potential impact on the organization.</p>
+                                    <h4 className="font-semibold mb-2">{t('riskDialog.currentRiskScore')} <span className={getScoreColor(currentScore)}>{currentScore}</span></h4>
+                                    <p className="text-sm text-muted-foreground">{t('riskDialog.currentRiskScoreDesc')}</p>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-8">
@@ -452,11 +454,11 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                         name="likelihood"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Likelihood (1-5)</FormLabel>
+                                                <FormLabel>{t('riskDialog.labels.likelihood')}</FormLabel>
                                                 <Select onValueChange={field.onChange} value={String(field.value)}>
                                                     <FormControl>
                                                         <SelectTrigger>
-                                                            <SelectValue placeholder="Select" />
+                                                            <SelectValue placeholder={t('riskDialog.placeholders.select')} />
                                                         </SelectTrigger>
                                                     </FormControl>
                                                     <SelectContent>
@@ -465,7 +467,7 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
-                                                <FormDescription>1=Rare, 5=Almost Certain</FormDescription>
+                                                <FormDescription>{t('riskDialog.likelihoodDesc')}</FormDescription>
                                                 <FormMessage />
                                             </FormItem>
                                         )}
@@ -475,11 +477,11 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                         name="impact"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Impact (1-5)</FormLabel>
+                                                <FormLabel>{t('riskDialog.labels.impact')}</FormLabel>
                                                 <Select onValueChange={field.onChange} value={String(field.value)}>
                                                     <FormControl>
                                                         <SelectTrigger>
-                                                            <SelectValue placeholder="Select" />
+                                                            <SelectValue placeholder={t('riskDialog.placeholders.select')} />
                                                         </SelectTrigger>
                                                     </FormControl>
                                                     <SelectContent>
@@ -488,7 +490,7 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
-                                                <FormDescription>1=Negligible, 5=Severe</FormDescription>
+                                                <FormDescription>{t('riskDialog.impactDesc')}</FormDescription>
                                                 <FormMessage />
                                             </FormItem>
                                         )}
@@ -496,18 +498,18 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                 </div>
 
                                 <div className="border-t pt-4 mt-4">
-                                    <h4 className="font-semibold mb-4">Residual Risk (Target)</h4>
+                                    <h4 className="font-semibold mb-4">{t('riskDialog.residualRisk')}</h4>
                                     <div className="grid grid-cols-2 gap-8">
                                         <FormField
                                             control={form.control}
                                             name="residual_likelihood"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>Target Likelihood</FormLabel>
+                                                    <FormLabel>{t('riskDialog.labels.targetLikelihood')}</FormLabel>
                                                     <Select onValueChange={field.onChange} value={field.value ? String(field.value) : undefined}>
                                                         <FormControl>
                                                             <SelectTrigger>
-                                                                <SelectValue placeholder="Select" />
+                                                                <SelectValue placeholder={t('riskDialog.placeholders.select')} />
                                                             </SelectTrigger>
                                                         </FormControl>
                                                         <SelectContent>
@@ -525,11 +527,11 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                             name="residual_impact"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>Target Impact</FormLabel>
+                                                    <FormLabel>{t('riskDialog.labels.targetImpact')}</FormLabel>
                                                     <Select onValueChange={field.onChange} value={field.value ? String(field.value) : undefined}>
                                                         <FormControl>
                                                             <SelectTrigger>
-                                                                <SelectValue placeholder="Select" />
+                                                                <SelectValue placeholder={t('riskDialog.placeholders.select')} />
                                                             </SelectTrigger>
                                                         </FormControl>
                                                         <SelectContent>
@@ -545,7 +547,7 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                     </div>
                                     {residualScore !== null && (
                                         <div className="mt-2 text-sm font-medium">
-                                            Projected Residual Score: <span className={getScoreColor(residualScore)}>{residualScore}</span>
+                                            {t('riskDialog.residualScore')} <span className={getScoreColor(residualScore)}>{residualScore}</span>
                                         </div>
                                     )}
                                 </div>
@@ -558,19 +560,19 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                     name="treatment_option"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Treatment Strategy</FormLabel>
+                                            <FormLabel>{t('riskDialog.labels.treatmentStrategy')}</FormLabel>
                                             <Select onValueChange={field.onChange} value={field.value}>
                                                 <FormControl>
                                                     <SelectTrigger>
-                                                        <SelectValue placeholder="Select strategy" />
+                                                        <SelectValue placeholder={t('riskDialog.placeholders.strategy')} />
                                                     </SelectTrigger>
                                                 </FormControl>
                                                 <SelectContent>
-                                                    <SelectItem value="TBD">TBD</SelectItem>
-                                                    <SelectItem value="MITIGATE">Mitigate (Reduce)</SelectItem>
-                                                    <SelectItem value="TRANSFER_SHARE">Transfer / Share</SelectItem>
-                                                    <SelectItem value="ACCEPT">Accept</SelectItem>
-                                                    <SelectItem value="AVOID">Avoid</SelectItem>
+                                                    <SelectItem value="TBD">{t('riskDialog.treatmentOptions.tbd')}</SelectItem>
+                                                    <SelectItem value="MITIGATE">{t('riskDialog.treatmentOptions.mitigate')}</SelectItem>
+                                                    <SelectItem value="TRANSFER_SHARE">{t('riskDialog.treatmentOptions.transfer')}</SelectItem>
+                                                    <SelectItem value="ACCEPT">{t('riskDialog.treatmentOptions.accept')}</SelectItem>
+                                                    <SelectItem value="AVOID">{t('riskDialog.treatmentOptions.avoid')}</SelectItem>
                                                 </SelectContent>
                                             </Select>
                                             <FormMessage />
@@ -583,13 +585,13 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                     <div className="border rounded-lg p-3 bg-muted/30 space-y-3">
                                         <p className="text-xs font-semibold flex items-center gap-1.5">
                                             <Wand2 className="h-3.5 w-3.5" />
-                                            Suggerimenti di Trattamento
+                                            {t('riskDialog.ai.treatmentSuggestions')}
                                             {suggestions.ai_enhanced && <span className="text-primary">(AI)</span>}
                                         </p>
 
                                         {suggestions.suggested_treatment_option !== form.getValues("treatment_option") && (
                                             <div className="flex items-center gap-2">
-                                                <span className="text-xs text-muted-foreground">Strategia suggerita:</span>
+                                                <span className="text-xs text-muted-foreground">{t('riskDialog.ai.suggestedStrategy')}</span>
                                                 <Button
                                                     type="button"
                                                     variant="outline"
@@ -604,7 +606,7 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
 
                                         {suggestions.treatment_tips.length > 0 && (
                                             <div>
-                                                <p className="text-xs text-muted-foreground mb-1">Consigli per il piano di trattamento <span className="font-normal">(clicca per aggiungere)</span>:</p>
+                                                <p className="text-xs text-muted-foreground mb-1">{t('riskDialog.ai.treatmentTips')} <span className="font-normal">{t('riskDialog.ai.clickToAdd')}</span>:</p>
                                                 <div className="space-y-1">
                                                     {suggestions.treatment_tips.map((tip, i) => (
                                                         <button
@@ -626,7 +628,7 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
 
                                         {suggestions.suggested_controls.length > 0 && (
                                             <div>
-                                                <p className="text-xs text-muted-foreground mb-1">Controlli Annex A suggeriti <span className="font-normal">(clicca per collegare)</span>:</p>
+                                                <p className="text-xs text-muted-foreground mb-1">{t('riskDialog.ai.suggestedControls')} <span className="font-normal">{t('riskDialog.ai.clickToLink')}</span>:</p>
                                                 <div className="flex flex-wrap gap-1">
                                                     {suggestions.suggested_controls.map(cid => {
                                                         const isLinked = selectedControlIds.includes(cid)
@@ -658,10 +660,10 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                             className="gap-2"
                                         >
                                             {suggestMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-                                            Suggerisci Trattamento
+                                            {t('riskDialog.ai.suggestTreatment')}
                                         </Button>
                                         <p className="text-xs text-muted-foreground mt-1">
-                                            Genera suggerimenti per il trattamento basati sul tipo di asset.
+                                            {t('riskDialog.ai.suggestTreatmentDesc')}
                                         </p>
                                     </div>
                                 )}
@@ -670,10 +672,10 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                 <div className="space-y-2">
                                     <FormLabel className="flex items-center gap-2">
                                         <Shield className="h-4 w-4" />
-                                        Linked Annex A Controls
+                                        {t('riskDialog.labels.annexAControls')}
                                     </FormLabel>
                                     <FormDescription>
-                                        Select the ISO 27001 Annex A controls that mitigate this risk.
+                                        {t('riskDialog.annexADescription')}
                                     </FormDescription>
 
                                     {/* Selected controls as badges */}
@@ -701,7 +703,7 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                     <div className="relative">
                                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                                         <Input
-                                            placeholder="Search controls (e.g. A.5.1 or 'Access')"
+                                            placeholder={t('riskDialog.placeholders.searchControls')}
                                             className="pl-9"
                                             value={controlSearch}
                                             onChange={(e) => setControlSearch(e.target.value)}
@@ -712,7 +714,7 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                     <div className="border rounded-md max-h-[180px] overflow-y-auto">
                                         {filteredControls.length === 0 ? (
                                             <div className="p-3 text-sm text-muted-foreground text-center">
-                                                {controls ? "No controls match your search" : "Loading controls..."}
+                                                {controls ? t('riskDialog.noControlsFound') : t('riskDialog.loadingControls')}
                                             </div>
                                         ) : (
                                             filteredControls.map(ctrl => {
@@ -735,7 +737,7 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                         )}
                                     </div>
                                     <p className="text-xs text-muted-foreground">
-                                        {selectedControlIds.length} control{selectedControlIds.length !== 1 ? 's' : ''} linked
+                                        {t('riskDialog.linkedControlsCount', { count: selectedControlIds.length })}
                                     </p>
                                 </div>
 
@@ -744,9 +746,9 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                     name="controls_to_implement"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Additional Controls to Implement</FormLabel>
+                                            <FormLabel>{t('riskDialog.labels.additionalControls')}</FormLabel>
                                             <FormControl>
-                                                <Input placeholder="Specific controls or measures beyond Annex A..." {...field} />
+                                                <Input placeholder={t('riskDialog.placeholders.additionalControls')} {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -758,9 +760,9 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                     name="treatment_plan"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Detailed Treatment Plan</FormLabel>
+                                            <FormLabel>{t('riskDialog.labels.treatmentPlan')}</FormLabel>
                                             <FormControl>
-                                                <Textarea className="h-32" placeholder="Step-by-step plan to address this risk..." {...field} />
+                                                <Textarea className="h-32" placeholder={t('riskDialog.placeholders.treatmentPlan')} {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -776,19 +778,19 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                         name="status"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Risk Status</FormLabel>
+                                                <FormLabel>{t('riskDialog.labels.riskStatus')}</FormLabel>
                                                 <Select onValueChange={field.onChange} value={field.value}>
                                                     <FormControl>
                                                         <SelectTrigger>
-                                                            <SelectValue placeholder="Select status" />
+                                                            <SelectValue placeholder={t('riskDialog.placeholders.status')} />
                                                         </SelectTrigger>
                                                     </FormControl>
                                                     <SelectContent>
-                                                        <SelectItem value="UNPLANNED">Unplanned</SelectItem>
-                                                        <SelectItem value="PLANNED">Planned</SelectItem>
-                                                        <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                                                        <SelectItem value="ACCEPTED">Accepted</SelectItem>
-                                                        <SelectItem value="IMPLEMENTED">Implemented</SelectItem>
+                                                        <SelectItem value="UNPLANNED">{t('riskDialog.statusOptions.unplanned')}</SelectItem>
+                                                        <SelectItem value="PLANNED">{t('riskDialog.statusOptions.planned')}</SelectItem>
+                                                        <SelectItem value="IN_PROGRESS">{t('riskDialog.statusOptions.inProgress')}</SelectItem>
+                                                        <SelectItem value="ACCEPTED">{t('riskDialog.statusOptions.accepted')}</SelectItem>
+                                                        <SelectItem value="IMPLEMENTED">{t('riskDialog.statusOptions.implemented')}</SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                                 <FormMessage />
@@ -801,14 +803,14 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                         name="risk_owner_id"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Risk Owner</FormLabel>
+                                                <FormLabel>{t('riskDialog.labels.riskOwner')}</FormLabel>
                                                 <Select
                                                     onValueChange={(value) => field.onChange(parseInt(value))}
                                                     value={field.value ? String(field.value) : undefined}
                                                 >
                                                     <FormControl>
                                                         <SelectTrigger>
-                                                            <SelectValue placeholder="Select Owner Role" />
+                                                             <SelectValue placeholder={t('riskDialog.placeholders.owner')} />
                                                         </SelectTrigger>
                                                     </FormControl>
                                                     <SelectContent>
@@ -827,19 +829,19 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                 <div className="border-t pt-4 mt-4">
                                     <h4 className="font-semibold mb-3 flex items-center gap-2">
                                         <CalendarClock className="h-4 w-4" />
-                                        Review Cycle
+                                        {t('riskDialog.reviewCycle')}
                                     </h4>
                                     <FormField
                                         control={form.control}
                                         name="next_review_date"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Next Review Date</FormLabel>
+                                                <FormLabel>{t('riskDialog.labels.nextReviewDate')}</FormLabel>
                                                 <FormControl>
                                                     <Input type="date" {...field} />
                                                 </FormControl>
                                                 <FormDescription>
-                                                    ISO 27001 requires periodic risk reassessment (typically annually).
+                                                    {t('riskDialog.reviewCycleDesc')}
                                                 </FormDescription>
                                                 <FormMessage />
                                             </FormItem>
@@ -847,9 +849,9 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                                     />
                                     {risk?.last_reviewed_at && (
                                         <div className="mt-3 p-3 bg-muted rounded-lg text-sm">
-                                            <p className="font-medium">Last Reviewed</p>
+                                            <p className="font-medium">{t('riskDialog.lastReview')}</p>
                                             <p className="text-muted-foreground">
-                                                {new Date(risk.last_reviewed_at).toLocaleDateString()} by {risk.last_reviewed_by || "Unknown"}
+                                                {t('riskDialog.lastReviewInfo', { date: new Date(risk.last_reviewed_at).toLocaleDateString("it-IT"), reviewer: risk.last_reviewed_by || t('riskDialog.unknown') })}
                                             </p>
                                         </div>
                                     )}
@@ -858,7 +860,7 @@ export function RiskDialog({ open, onOpenChange, risk, onSubmit, isLoading }: Ri
                         </Tabs>
 
                         <DialogFooter className="mt-6">
-                            <Button type="submit" disabled={isLoading}>{isLoading ? "Saving..." : "Save Risk"}</Button>
+                            <Button type="submit" disabled={isLoading}>{isLoading ? t('riskDialog.saving') : t('riskDialog.saveRisk')}</Button>
                         </DialogFooter>
                     </form>
                 </Form>

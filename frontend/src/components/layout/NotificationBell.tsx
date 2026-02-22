@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
 import { Bell, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,7 @@ const severityBg = {
 };
 
 export function NotificationBell() {
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const panelRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -89,7 +91,7 @@ export function NotificationBell() {
                 variant="ghost"
                 size="icon"
                 onClick={() => setOpen(!open)}
-                title="Notifications"
+                title={t('header.notifications')}
                 className="relative"
             >
                 <Bell className="h-4 w-4" />
@@ -112,17 +114,17 @@ export function NotificationBell() {
                     {/* Header */}
                     <div className="flex items-center justify-between border-b px-4 py-3">
                         <div className="flex items-center gap-2">
-                            <h3 className="text-sm font-semibold">Notifications</h3>
+                            <h3 className="text-sm font-semibold">{t('header.notifications')}</h3>
                             {total > 0 && (
                                 <div className="flex gap-1">
                                     {(data?.critical ?? 0) > 0 && (
                                         <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
-                                            {data!.critical} critical
+                                            {data!.critical} {t('header.notificationsBadge.critical')}
                                         </Badge>
                                     )}
                                     {(data?.warning ?? 0) > 0 && (
                                         <Badge className="text-[10px] px-1.5 py-0 bg-orange-500 hover:bg-orange-600">
-                                            {data!.warning} warning
+                                            {data!.warning} {t('header.notificationsBadge.warning')}
                                         </Badge>
                                     )}
                                 </div>
@@ -138,7 +140,7 @@ export function NotificationBell() {
                         {total === 0 ? (
                             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
                                 <Bell className="h-8 w-8 mb-2 opacity-30" />
-                                <p className="text-sm">All clear — no notifications</p>
+                                <p className="text-sm">{t('header.noNotifications')}</p>
                             </div>
                         ) : (
                             <div className="divide-y">
@@ -165,7 +167,7 @@ export function NotificationBell() {
                     {total > 0 && (
                         <div className="border-t px-4 py-2">
                             <p className="text-xs text-muted-foreground text-center">
-                                {total} notification{total !== 1 ? 's' : ''} — refreshes every 60 s
+                                {t('header.notificationCount', { count: total })}
                             </p>
                         </div>
                     )}

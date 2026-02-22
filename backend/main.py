@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from routers import auth, dashboard, controls, risks, integrations, assets, evidence, people, vendors, documents, soa, risk_categories, risk_owners, audits, non_conformities, activity, management_reviews, notifications, reports, gap_assessments, timeline, onboarding, csv_import, ai_drafter, ai_risk, ai_insights, incidents, training, bcp, backup, users
+from routers import certification_guide
 from routers import settings as settings_router
 import os
 
@@ -14,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 def _load_cors_origins() -> list[str]:
-    """Load CORS origins from DB (if available), fall back to defaults."""
+    """Load CORS origins from environment + DB, fall back to defaults."""
     defaults = [
         "http://localhost:3000",
         "http://localhost:5173",
@@ -22,6 +23,13 @@ def _load_cors_origins() -> list[str]:
         "http://127.0.0.1:3000",
         "http://127.0.0.1:5173",
     ]
+
+    # Auto-add origins from APP_DOMAIN if set (production)
+    app_domain = os.getenv("APP_DOMAIN", "").strip()
+    if app_domain:
+        defaults += [f"https://{app_domain}", f"http://{app_domain}"]
+        logger.info(f"CORS: added origins for APP_DOMAIN={app_domain}")
+
     try:
         from database import SessionLocal
         from models import OrganizationSetting
@@ -107,6 +115,7 @@ app.include_router(bcp.router, prefix="/api/bcp")
 app.include_router(backup.router, prefix="/api/backup")
 app.include_router(users.router, prefix="/api/users")
 app.include_router(settings_router.router, prefix="/api/settings")
+app.include_router(certification_guide.router, prefix="/api/certification-guide")
 
 @app.get("/")
 async def health_check():

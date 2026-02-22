@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from 'react-i18next'
 import { api } from "@/lib/api"
 import { NonConformity, NCStatus, NCSeverity } from "@/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,27 +13,28 @@ import { format } from "date-fns"
 import { NCDialog } from "@/components/non-conformities/NCDialog"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 import { HelpTooltip } from "@/components/help/HelpTooltip"
-import { tooltips } from "@/data/helpContent"
+import { getTooltips } from "@/data/helpContent"
 
 const ALL_STATUSES: NCStatus[] = ["OPEN", "INVESTIGATION", "ACTION_PLANNED", "ACTION_IMPLEMENTED", "VERIFIED", "CLOSED"]
 
 const statusConfig: Record<NCStatus, { label: string; color: string }> = {
-    OPEN: { label: "Open", color: "bg-red-500" },
-    INVESTIGATION: { label: "Investigation", color: "bg-orange-500" },
-    ACTION_PLANNED: { label: "Action Planned", color: "bg-yellow-500" },
-    ACTION_IMPLEMENTED: { label: "Implemented", color: "bg-blue-500" },
-    VERIFIED: { label: "Verified", color: "bg-green-500" },
-    CLOSED: { label: "Closed", color: "bg-gray-500" },
+    OPEN: { label: "nc.statusLabels.open", color: "bg-red-500" },
+    INVESTIGATION: { label: "nc.statusLabels.investigation", color: "bg-orange-500" },
+    ACTION_PLANNED: { label: "nc.statusLabels.actionPlanned", color: "bg-yellow-500" },
+    ACTION_IMPLEMENTED: { label: "nc.statusLabels.actionImplemented", color: "bg-blue-500" },
+    VERIFIED: { label: "nc.statusLabels.verified", color: "bg-green-500" },
+    CLOSED: { label: "nc.statusLabels.closed", color: "bg-gray-500" },
 }
 
 const severityConfig: Record<NCSeverity, { label: string; color: string }> = {
-    MINOR: { label: "Minor", color: "bg-yellow-500" },
-    MAJOR: { label: "Major", color: "bg-red-500" },
+    MINOR: { label: "nc.severityLabels.minor", color: "bg-yellow-500" },
+    MAJOR: { label: "nc.severityLabels.major", color: "bg-red-500" },
 }
 
 export default function NonConformities() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [statusFilter, setStatusFilter] = useState<NCStatus | null>(null)
     const [severityFilter, setSeverityFilter] = useState<NCSeverity | null>(null)
@@ -63,10 +65,10 @@ export default function NonConformities() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["non-conformities"] })
             setDialogOpen(false)
-            toast.success("Non-conformity created")
+            toast.success(t("nc.toast.created"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to create non-conformity")
+            toast.error(error.response?.data?.detail || t("nc.toast.createError"))
         }
     })
 
@@ -78,10 +80,10 @@ export default function NonConformities() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["non-conformities"] })
             setDialogOpen(false)
-            toast.success("Non-conformity updated")
+            toast.success(t("nc.toast.updated"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to update non-conformity")
+            toast.error(error.response?.data?.detail || t("nc.toast.updateError"))
         }
     })
 
@@ -92,10 +94,10 @@ export default function NonConformities() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["non-conformities"] })
             setNcToDelete(null)
-            toast.success("Non-conformity deleted")
+            toast.success(t("nc.toast.deleted"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to delete non-conformity")
+            toast.error(error.response?.data?.detail || t("nc.toast.deleteError"))
             setNcToDelete(null)
         }
     })
@@ -136,60 +138,60 @@ export default function NonConformities() {
     const majorCount = allNCs?.filter(nc => nc.severity === "MAJOR").length || 0
     const closedCount = allNCs?.filter(nc => nc.status === "CLOSED").length || 0
 
-    if (isLoading) return <div className="p-8">Loading non-conformities...</div>
+    if (isLoading) return <div className="p-8">{t("nc.loading")}</div>
 
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h2 className="text-3xl font-bold tracking-tight">Non-Conformity Register</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t("nc.title")}</h2>
                 <Button onClick={openCreateDialog}>
                     <Plus className="mr-2 h-4 w-4" />
-                    New NC
+                    {t("nc.newButton")}
                 </Button>
             </div>
 
-            <PageHelp content={pageHelp['non-conformities']} pageKey="non-conformities" />
+            <PageHelp content={getPageHelp()['non-conformities']} pageKey="non-conformities" />
 
             {/* KPI Cards */}
             <div className="grid gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total NCs</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("nc.kpi.totalTitle")}</CardTitle>
                         <AlertOctagon className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{totalNCs}</div>
-                        <p className="text-xs text-muted-foreground">All non-conformities</p>
+                        <p className="text-xs text-muted-foreground">{t("nc.kpi.totalDesc")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Open</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("nc.kpi.openTitle")}</CardTitle>
                         <Clock className="h-4 w-4 text-red-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-red-600">{openCount}</div>
-                        <p className="text-xs text-muted-foreground">Require attention</p>
+                        <p className="text-xs text-muted-foreground">{t("nc.kpi.openDesc")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Major NCs</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("nc.kpi.majorTitle")}</CardTitle>
                         <AlertOctagon className="h-4 w-4 text-red-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-red-600">{majorCount}</div>
-                        <p className="text-xs text-muted-foreground">Critical issues</p>
+                        <p className="text-xs text-muted-foreground">{t("nc.kpi.majorDesc")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Closed</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("nc.kpi.closedTitle")}</CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-green-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-green-600">{closedCount}</div>
-                        <p className="text-xs text-muted-foreground">Resolved</p>
+                        <p className="text-xs text-muted-foreground">{t("nc.kpi.closedDesc")}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -197,13 +199,13 @@ export default function NonConformities() {
             {/* Filters */}
             <div className="flex flex-wrap gap-4">
                 <div className="flex gap-2 items-center">
-                    <span className="text-sm text-muted-foreground">Status:</span>
+                    <span className="text-sm text-muted-foreground">{t("nc.filters.status")}:</span>
                     <Badge
                         variant={statusFilter === null ? "default" : "outline"}
                         className="cursor-pointer"
                         onClick={() => setStatusFilter(null)}
                     >
-                        All
+                        {t("nc.filters.all")}
                     </Badge>
                     {ALL_STATUSES.map(status => (
                         <Badge
@@ -212,18 +214,18 @@ export default function NonConformities() {
                             className="cursor-pointer"
                             onClick={() => setStatusFilter(statusFilter === status ? null : status)}
                         >
-                            {statusConfig[status].label}
+                            {t(statusConfig[status].label)}
                         </Badge>
                     ))}
                 </div>
                 <div className="flex gap-2 items-center">
-                    <span className="text-sm text-muted-foreground">Severity:</span>
+                    <span className="text-sm text-muted-foreground">{t("nc.filters.severity")}:</span>
                     <Badge
                         variant={severityFilter === null ? "default" : "outline"}
                         className="cursor-pointer"
                         onClick={() => setSeverityFilter(null)}
                     >
-                        All
+                        {t("nc.filters.all")}
                     </Badge>
                     {(["MINOR", "MAJOR"] as NCSeverity[]).map(sev => (
                         <Badge
@@ -232,7 +234,7 @@ export default function NonConformities() {
                             className="cursor-pointer"
                             onClick={() => setSeverityFilter(severityFilter === sev ? null : sev)}
                         >
-                            {severityConfig[sev].label}
+                            {t(severityConfig[sev].label)}
                         </Badge>
                     ))}
                 </div>
@@ -241,23 +243,23 @@ export default function NonConformities() {
             {/* NC Table */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Non-Conformities</CardTitle>
+                    <CardTitle>{t("nc.tableTitle")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-[80px]">NC #</TableHead>
-                                <TableHead>Title</TableHead>
+                                <TableHead className="w-[80px]">{t("nc.table.ncNumber")}</TableHead>
+                                <TableHead>{t("nc.table.title")}</TableHead>
                                 <TableHead>
-                                    <span className="inline-flex items-center gap-1">Severity <HelpTooltip text={tooltips['nc.severity'].text} /></span>
+                                    <span className="inline-flex items-center gap-1">{t("nc.table.severity")} <HelpTooltip text={getTooltips()['nc.severity'].text} /></span>
                                 </TableHead>
                                 <TableHead>
-                                    <span className="inline-flex items-center gap-1">Status <HelpTooltip text={tooltips['nc.workflow'].text} /></span>
+                                    <span className="inline-flex items-center gap-1">{t("nc.table.status")} <HelpTooltip text={getTooltips()['nc.workflow'].text} /></span>
                                 </TableHead>
-                                <TableHead>Responsible</TableHead>
-                                <TableHead>Due Date</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead>{t("nc.table.responsible")}</TableHead>
+                                <TableHead>{t("nc.table.dueDate")}</TableHead>
+                                <TableHead className="text-right">{t("nc.table.actions")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -276,12 +278,12 @@ export default function NonConformities() {
                                     </TableCell>
                                     <TableCell>
                                         <Badge className={`${severityConfig[nc.severity]?.color || "bg-gray-500"} text-white border-0 text-[10px]`}>
-                                            {severityConfig[nc.severity]?.label || nc.severity}
+                                            {t(severityConfig[nc.severity]?.label || nc.severity)}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>
                                         <Badge className={`${statusConfig[nc.status]?.color || "bg-gray-500"} text-white border-0 text-[10px]`}>
-                                            {statusConfig[nc.status]?.label || nc.status}
+                                            {t(statusConfig[nc.status]?.label || nc.status)}
                                         </Badge>
                                     </TableCell>
                                     <TableCell className="text-sm text-muted-foreground">
@@ -292,7 +294,7 @@ export default function NonConformities() {
                                             {nc.due_date ? (
                                                 <>
                                                     <Calendar className="h-3 w-3" />
-                                                    {format(new Date(nc.due_date), "MMM d, yyyy")}
+                                                    {format(new Date(nc.due_date), "dd/MM/yyyy")}
                                                 </>
                                             ) : "—"}
                                         </div>
@@ -320,7 +322,7 @@ export default function NonConformities() {
                             {(!ncs || ncs.length === 0) && (
                                 <TableRow>
                                     <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
-                                        No non-conformities found. Record your first NC to track corrective actions.
+                                        {t("nc.emptyState")}
                                     </TableCell>
                                 </TableRow>
                             )}
@@ -343,17 +345,17 @@ export default function NonConformities() {
                 <Dialog open={ncToDelete !== null} onOpenChange={(open: boolean) => !open && setNcToDelete(null)}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Delete Non-Conformity</DialogTitle>
+                            <DialogTitle>{t("nc.deleteDialog.title")}</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete this non-conformity? This action cannot be undone.
+                                {t("nc.deleteDialog.description")}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setNcToDelete(null)}>
-                                Cancel
+                                {t("nc.deleteDialog.cancel")}
                             </Button>
                             <Button variant="destructive" onClick={confirmDelete} disabled={deleteMutation.isPending}>
-                                {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                                {deleteMutation.isPending ? t("nc.deleteDialog.deleting") : t("nc.deleteDialog.confirm")}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

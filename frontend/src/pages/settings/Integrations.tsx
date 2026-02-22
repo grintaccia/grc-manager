@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import { api } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -29,6 +30,7 @@ const integrationsSchema = z.object({
 type IntegrationsFormValues = z.infer<typeof integrationsSchema>
 
 export default function IntegrationSettingsPage() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [showApiKey, setShowApiKey] = useState(false)
 
@@ -83,10 +85,10 @@ export default function IntegrationSettingsPage() {
             await queryClient.invalidateQueries({ queryKey: ["settings-integrations"] })
             form.setValue("openai_api_key", "")
             setShowApiKey(false)
-            toast.success("Integration settings saved")
+            toast.success(t("settingsIntegrations.saveSuccess"))
         },
         onError: () => {
-            toast.error("Failed to save integration settings")
+            toast.error(t("settingsIntegrations.saveError"))
         },
     })
 
@@ -100,10 +102,10 @@ export default function IntegrationSettingsPage() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["settings-integrations"] })
             form.setValue("openai_api_key", "")
-            toast.success("OpenAI API key cleared")
+            toast.success(t("settingsIntegrations.apiKeyRemoved"))
         },
         onError: () => {
-            toast.error("Failed to clear API key")
+            toast.error(t("settingsIntegrations.apiKeyRemoveError"))
         },
     })
 
@@ -122,9 +124,9 @@ export default function IntegrationSettingsPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h2 className="text-3xl font-bold tracking-tight">Integrations</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t("settingsIntegrations.title")}</h2>
                 <p className="text-muted-foreground mt-1">
-                    Configure external service connections for Google SSO and AI features.
+                    {t("settingsIntegrations.subtitle")}
                 </p>
             </div>
 
@@ -135,8 +137,7 @@ export default function IntegrationSettingsPage() {
                         <CardHeader>
                             <CardTitle>Google OAuth (SSO)</CardTitle>
                             <CardDescription>
-                                Enable "Sign in with Google" on the login page. Get a Client ID
-                                from the Google Cloud Console (APIs & Services &gt; Credentials).
+                                {t("settingsIntegrations.googleDescription")}
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -166,19 +167,18 @@ export default function IntegrationSettingsPage() {
                                 <div>
                                     <CardTitle>OpenAI API</CardTitle>
                                     <CardDescription className="mt-1.5">
-                                        Powers AI-assisted risk suggestions, gap insights, and policy drafting.
-                                        Without an API key, the app falls back to smart templates.
+                                        {t("settingsIntegrations.openaiDescription")}
                                     </CardDescription>
                                 </div>
                                 {data?.openai_api_key_configured ? (
                                     <Badge variant="default" className="flex items-center gap-1">
                                         <CheckCircle2 className="h-3 w-3" />
-                                        Configured {data.openai_api_key_hint}
+                                        {t("settingsIntegrations.configured", { hint: data.openai_api_key_hint })}
                                     </Badge>
                                 ) : (
                                     <Badge variant="secondary" className="flex items-center gap-1">
                                         <XCircle className="h-3 w-3" />
-                                        Not configured
+                                        {t("settingsIntegrations.notConfigured")}
                                     </Badge>
                                 )}
                             </div>
@@ -189,14 +189,14 @@ export default function IntegrationSettingsPage() {
                                 name="openai_api_key"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>API Key</FormLabel>
+                                        <FormLabel>{t("settingsIntegrations.apiKeyLabel")}</FormLabel>
                                         <div className="flex gap-2">
                                             <FormControl>
                                                 <div className="relative flex-1">
                                                     <Input
                                                         type={showApiKey ? "text" : "password"}
                                                         placeholder={data?.openai_api_key_configured
-                                                            ? "Enter new key to replace existing one"
+                                                            ? t("settingsIntegrations.apiKeyReplacePlaceholder")
                                                             : "sk-..."}
                                                         {...field}
                                                     />
@@ -222,7 +222,7 @@ export default function IntegrationSettingsPage() {
                                                     onClick={() => clearApiKey.mutate()}
                                                     disabled={clearApiKey.isPending}
                                                 >
-                                                    Clear Key
+                                                    {t("settingsIntegrations.removeKey")}
                                                 </Button>
                                             )}
                                         </div>
@@ -235,7 +235,7 @@ export default function IntegrationSettingsPage() {
                                 name="openai_model"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Model</FormLabel>
+                                        <FormLabel>{t("settingsIntegrations.modelLabel")}</FormLabel>
                                         <FormControl>
                                             <Input
                                                 placeholder="gpt-4o-mini"
@@ -256,7 +256,7 @@ export default function IntegrationSettingsPage() {
                             ) : (
                                 <Save className="mr-2 h-4 w-4" />
                             )}
-                            Save Changes
+                                    {t("settingsIntegrations.saveButton")}
                         </Button>
                     </div>
                 </form>

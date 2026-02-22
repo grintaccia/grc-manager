@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -10,9 +11,10 @@ import { AssetDialog } from "@/components/assets/AssetDialog"
 import { Asset } from "@/types"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 
 export default function Assets() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [dialogOpen, setDialogOpen] = useState(false)
     const [selectedAsset, setSelectedAsset] = useState<Asset | undefined>(undefined)
@@ -34,10 +36,10 @@ export default function Assets() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["assets"] })
             setDialogOpen(false)
-            toast.success("Asset created")
+            toast.success(t('assets.toast.created'))
         },
         onError: () => {
-            toast.error("Failed to create asset")
+            toast.error(t('assets.toast.createError'))
         }
     })
 
@@ -49,10 +51,10 @@ export default function Assets() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["assets"] })
             setDialogOpen(false)
-            toast.success("Asset updated")
+            toast.success(t('assets.toast.updated'))
         },
         onError: () => {
-            toast.error("Failed to update asset")
+            toast.error(t('assets.toast.updateError'))
         }
     })
 
@@ -63,10 +65,10 @@ export default function Assets() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["assets"] })
             setAssetToDelete(null)
-            toast.success("Asset deleted")
+            toast.success(t('assets.toast.deleted'))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to delete asset")
+            toast.error(error.response?.data?.detail || t('assets.toast.deleteError'))
             setAssetToDelete(null)
         }
     })
@@ -135,17 +137,17 @@ export default function Assets() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">Asset Inventory</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t('assets.title')}</h2>
                 <Button onClick={openCreateDialog}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Add Asset
+                    {t('assets.addAsset')}
                 </Button>
             </div>
 
-            <PageHelp content={pageHelp.assets} pageKey="assets" />
+            <PageHelp content={getPageHelp().assets} pageKey="assets" />
 
             <div className="grid gap-4 md:grid-cols-3">
-                {isLoading && <div>Loading assets...</div>}
+                {isLoading && <div>{t('assets.loading')}</div>}
                 {assets?.map(asset => (
                     <Card key={asset.id} className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => openEditDialog(asset)}>
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -174,10 +176,10 @@ export default function Assets() {
                         <CardContent>
                             <div className="mt-2 flex items-center justify-between">
                                 <div className="text-2xl font-bold">{getCIAScore(asset.confidentiality, asset.integrity, asset.availability)}</div>
-                                <Badge variant="outline">CIA Score</Badge>
+                                <Badge variant="outline">{t('assets.ciaScore')}</Badge>
                             </div>
                             <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
-                                {asset.description || "No description"}
+                                {asset.description || t('assets.noDescription')}
                             </p>
                             <div className="mt-4 flex gap-2 text-xs text-muted-foreground">
                                 <div className="flex flex-col">
@@ -198,7 +200,7 @@ export default function Assets() {
                 ))}
                 {!isLoading && assets?.length === 0 && (
                     <div className="col-span-3 text-center p-8 border-2 border-dashed rounded-lg text-muted-foreground">
-                        No assets registered yet.
+                        {t('assets.empty')}
                     </div>
                 )}
             </div>
@@ -217,17 +219,17 @@ export default function Assets() {
                 <Dialog open={assetToDelete !== null} onOpenChange={(open: boolean) => !open && cancelDelete()}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Delete Asset</DialogTitle>
+                            <DialogTitle>{t('assets.deleteDialog.title')}</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete this asset? This will fail if the asset has linked risks.
+                                {t('assets.deleteDialog.message')}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <Button variant="outline" onClick={cancelDelete}>
-                                Cancel
+                                {t('common.actions.cancel')}
                             </Button>
                             <Button variant="destructive" onClick={confirmDelete} disabled={deleteMutation.isPending}>
-                                {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                                {deleteMutation.isPending ? t('common.states.deleting') : t('common.actions.delete')}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

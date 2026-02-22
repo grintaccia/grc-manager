@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
+import { format } from "date-fns"
 import { api } from "@/lib/api"
 import { User } from "@/types"
 import { useAuth } from "@/hooks/useAuth"
@@ -27,10 +28,10 @@ import { Users, Plus, PenSquare, Trash2, ShieldCheck, ShieldAlert, Eye } from "l
 /* ── Schemas ──────────────────────────────────────────────────────── */
 
 const createUserSchema = z.object({
-    email: z.string().email("Invalid email"),
+    email: z.string().email("Email non valida"),
     full_name: z.string().optional(),
     role: z.enum(["ADMIN", "CONTRIBUTOR", "VIEWER"]),
-    password: z.string().min(6, "Minimum 6 characters"),
+    password: z.string().min(6, "Minimo 6 caratteri"),
 })
 
 const editUserSchema = z.object({
@@ -90,10 +91,10 @@ export default function UserManagement() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["users"] })
             setCreateOpen(false)
-            toast.success("User created")
+            toast.success("Utente creato")
         },
         onError: (err: any) => {
-            toast.error(err.response?.data?.detail || "Failed to create user")
+            toast.error(err.response?.data?.detail || "Errore nella creazione dell'utente")
         },
     })
 
@@ -105,10 +106,10 @@ export default function UserManagement() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["users"] })
             setEditUser(null)
-            toast.success("User updated")
+            toast.success("Utente aggiornato")
         },
         onError: (err: any) => {
-            toast.error(err.response?.data?.detail || "Failed to update user")
+            toast.error(err.response?.data?.detail || "Errore nell'aggiornamento dell'utente")
         },
     })
 
@@ -119,10 +120,10 @@ export default function UserManagement() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["users"] })
             setUserToDelete(null)
-            toast.success("User deleted")
+            toast.success("Utente eliminato")
         },
         onError: (err: any) => {
-            toast.error(err.response?.data?.detail || "Failed to delete user")
+            toast.error(err.response?.data?.detail || "Errore nell'eliminazione dell'utente")
         },
     })
 
@@ -168,44 +169,44 @@ export default function UserManagement() {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Users className="h-8 w-8" /> User Management
+                        <Users className="h-8 w-8" /> Gestione Utenti
                     </h1>
-                    <p className="text-muted-foreground mt-1">Manage user accounts, roles, and access</p>
+                    <p className="text-muted-foreground mt-1">Gestisci account utente, ruoli e accessi</p>
                 </div>
                 <Button onClick={() => setCreateOpen(true)}>
-                    <Plus className="h-4 w-4 mr-2" /> Add User
+                    <Plus className="h-4 w-4 mr-2" /> Aggiungi Utente
                 </Button>
             </div>
 
             {/* Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                <Card><CardContent className="pt-6"><div className="text-2xl font-bold">{total}</div><div className="text-sm text-muted-foreground">Total Users</div></CardContent></Card>
-                <Card><CardContent className="pt-6"><div className="text-2xl font-bold">{active}</div><div className="text-sm text-muted-foreground">Active</div></CardContent></Card>
-                <Card><CardContent className="pt-6"><div className="text-2xl font-bold">{admins}</div><div className="text-sm text-muted-foreground">Admins</div></CardContent></Card>
+                <Card><CardContent className="pt-6"><div className="text-2xl font-bold">{total}</div><div className="text-sm text-muted-foreground">Utenti Totali</div></CardContent></Card>
+                <Card><CardContent className="pt-6"><div className="text-2xl font-bold">{active}</div><div className="text-sm text-muted-foreground">Attivi</div></CardContent></Card>
+                <Card><CardContent className="pt-6"><div className="text-2xl font-bold">{admins}</div><div className="text-sm text-muted-foreground">Amministratori</div></CardContent></Card>
                 <Card><CardContent className="pt-6"><div className="text-2xl font-bold">{googleUsers}</div><div className="text-sm text-muted-foreground">Google SSO</div></CardContent></Card>
             </div>
 
             {/* Table */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Users</CardTitle>
+                    <CardTitle>Utenti</CardTitle>
                 </CardHeader>
                 <CardContent>
                     {isLoading ? (
-                        <p className="text-muted-foreground text-sm">Loading...</p>
+                        <p className="text-muted-foreground text-sm">Caricamento...</p>
                     ) : !users?.length ? (
-                        <p className="text-muted-foreground text-sm">No users found.</p>
+                        <p className="text-muted-foreground text-sm">Nessun utente trovato.</p>
                     ) : (
                         <Table>
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Email</TableHead>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead>Role</TableHead>
-                                    <TableHead>Source</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Created</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
+                                    <TableHead>Nome</TableHead>
+                                    <TableHead>Ruolo</TableHead>
+                                    <TableHead>Origine</TableHead>
+                                    <TableHead>Stato</TableHead>
+                                    <TableHead>Creato</TableHead>
+                                    <TableHead className="text-right">Azioni</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -217,19 +218,19 @@ export default function UserManagement() {
                                         <TableCell>{sourceBadge(u.source)}</TableCell>
                                         <TableCell>
                                             {u.is_active
-                                                ? <Badge variant="outline" className="text-green-600 border-green-600">Active</Badge>
-                                                : <Badge variant="outline" className="text-red-500 border-red-500">Disabled</Badge>
+                                                ? <Badge variant="outline" className="text-green-600 border-green-600">Attivo</Badge>
+                                                : <Badge variant="outline" className="text-red-500 border-red-500">Disabilitato</Badge>
                                             }
                                         </TableCell>
                                         <TableCell className="text-sm text-muted-foreground">
-                                            {new Date(u.created_at).toLocaleDateString()}
+                                            {format(new Date(u.created_at), "dd/MM/yyyy")}
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <div className="flex justify-end gap-1">
                                                 <Button
                                                     variant="ghost" size="icon"
                                                     onClick={() => setEditUser(u)}
-                                                    title="Edit user"
+                                                    title="Modifica utente"
                                                 >
                                                     <PenSquare className="h-4 w-4" />
                                                 </Button>
@@ -237,7 +238,7 @@ export default function UserManagement() {
                                                     <Button
                                                         variant="ghost" size="icon"
                                                         onClick={() => setUserToDelete(u)}
-                                                        title="Delete user"
+                                                        title="Elimina utente"
                                                     >
                                                         <Trash2 className="h-4 w-4 text-red-500" />
                                                     </Button>
@@ -256,8 +257,8 @@ export default function UserManagement() {
             <Dialog open={createOpen} onOpenChange={setCreateOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Create User</DialogTitle>
-                        <DialogDescription>Add a new local user account.</DialogDescription>
+                        <DialogTitle>Crea Utente</DialogTitle>
+                        <DialogDescription>Aggiungi un nuovo account utente locale.</DialogDescription>
                     </DialogHeader>
                     <Form {...createForm}>
                         <form onSubmit={createForm.handleSubmit((v) => createMutation.mutate(v))} className="space-y-4">
@@ -270,14 +271,14 @@ export default function UserManagement() {
                             )} />
                             <FormField control={createForm.control} name="full_name" render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Full Name</FormLabel>
+                                     <FormLabel>Nome Completo</FormLabel>
                                     <FormControl><Input {...field} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )} />
                             <FormField control={createForm.control} name="role" render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Role</FormLabel>
+                                    <FormLabel>Ruolo</FormLabel>
                                     <Select value={field.value} onValueChange={field.onChange}>
                                         <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                                         <SelectContent>
@@ -291,15 +292,15 @@ export default function UserManagement() {
                             )} />
                             <FormField control={createForm.control} name="password" render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Temporary Password</FormLabel>
+                                    <FormLabel>Password Temporanea</FormLabel>
                                     <FormControl><Input type="password" {...field} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )} />
                             <DialogFooter>
-                                <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
+                                <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Annulla</Button>
                                 <Button type="submit" disabled={createMutation.isPending}>
-                                    {createMutation.isPending ? "Creating..." : "Create User"}
+                                    {createMutation.isPending ? "Creazione..." : "Crea Utente"}
                                 </Button>
                             </DialogFooter>
                         </form>
@@ -311,21 +312,21 @@ export default function UserManagement() {
             <Dialog open={!!editUser} onOpenChange={(open) => { if (!open) setEditUser(null) }}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Edit User</DialogTitle>
+                        <DialogTitle>Modifica Utente</DialogTitle>
                         <DialogDescription>{editUser?.email}</DialogDescription>
                     </DialogHeader>
                     <Form {...editForm}>
                         <form onSubmit={editForm.handleSubmit((v) => editUser && updateMutation.mutate({ id: editUser.id, data: v }))} className="space-y-4">
                             <FormField control={editForm.control} name="full_name" render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Full Name</FormLabel>
+                                    <FormLabel>Nome Completo</FormLabel>
                                     <FormControl><Input {...field} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )} />
                             <FormField control={editForm.control} name="role" render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Role</FormLabel>
+                                    <FormLabel>Ruolo</FormLabel>
                                     <Select value={field.value} onValueChange={field.onChange}>
                                         <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                                         <SelectContent>
@@ -339,24 +340,24 @@ export default function UserManagement() {
                             )} />
                             <FormField control={editForm.control} name="is_active" render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Status</FormLabel>
+                                    <FormLabel>Stato</FormLabel>
                                     <Select
                                         value={field.value ? "true" : "false"}
                                         onValueChange={(v) => field.onChange(v === "true")}
                                     >
                                         <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                                         <SelectContent>
-                                            <SelectItem value="true">Active</SelectItem>
-                                            <SelectItem value="false">Disabled</SelectItem>
+                                            <SelectItem value="true">Attivo</SelectItem>
+                                            <SelectItem value="false">Disabilitato</SelectItem>
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />
                                 </FormItem>
                             )} />
                             <DialogFooter>
-                                <Button type="button" variant="outline" onClick={() => setEditUser(null)}>Cancel</Button>
+                                <Button type="button" variant="outline" onClick={() => setEditUser(null)}>Annulla</Button>
                                 <Button type="submit" disabled={updateMutation.isPending}>
-                                    {updateMutation.isPending ? "Saving..." : "Save Changes"}
+                                    {updateMutation.isPending ? "Salvataggio..." : "Salva Modifiche"}
                                 </Button>
                             </DialogFooter>
                         </form>
@@ -368,20 +369,20 @@ export default function UserManagement() {
             <Dialog open={!!userToDelete} onOpenChange={(open) => { if (!open) setUserToDelete(null) }}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Delete User</DialogTitle>
+                        <DialogTitle>Elimina Utente</DialogTitle>
                         <DialogDescription>
-                            Are you sure you want to permanently delete <strong>{userToDelete?.email}</strong>?
-                            This action cannot be undone.
+                            Sei sicuro di voler eliminare definitivamente <strong>{userToDelete?.email}</strong>?
+                            Questa azione non può essere annullata.
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setUserToDelete(null)}>Cancel</Button>
+                        <Button variant="outline" onClick={() => setUserToDelete(null)}>Annulla</Button>
                         <Button
                             variant="destructive"
                             onClick={() => userToDelete && deleteMutation.mutate(userToDelete.id)}
                             disabled={deleteMutation.isPending}
                         >
-                            {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                            {deleteMutation.isPending ? "Eliminazione..." : "Elimina"}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

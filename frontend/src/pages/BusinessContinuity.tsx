@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import {
@@ -47,43 +48,44 @@ import { format } from "date-fns"
 import BCPScenarioDialog from "@/components/bcp/BCPScenarioDialog"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 import { HelpTooltip } from "@/components/help/HelpTooltip"
-import { tooltips } from "@/data/helpContent"
+import { getTooltips } from "@/data/helpContent"
 
 // ── Config maps ─────────────────────────────────────────────────────
 
 const statusConfig: Record<BCPStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-    DRAFT: { label: "Bozza", variant: "secondary" },
-    APPROVED: { label: "Approvato", variant: "default" },
-    TESTED: { label: "Testato", variant: "default" },
-    NEEDS_REVIEW: { label: "Da Revisionare", variant: "destructive" },
+    DRAFT: { label: "bcp.statusLabels.draft", variant: "secondary" },
+    APPROVED: { label: "bcp.statusLabels.approved", variant: "default" },
+    TESTED: { label: "bcp.statusLabels.tested", variant: "default" },
+    NEEDS_REVIEW: { label: "bcp.statusLabels.needsReview", variant: "destructive" },
 }
 
 const priorityConfig: Record<BCPPriority, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-    LOW: { label: "Basso", variant: "outline" },
-    MEDIUM: { label: "Medio", variant: "secondary" },
-    HIGH: { label: "Alto", variant: "default" },
-    CRITICAL: { label: "Critico", variant: "destructive" },
+    LOW: { label: "bcp.priorityLabels.low", variant: "outline" },
+    MEDIUM: { label: "bcp.priorityLabels.medium", variant: "secondary" },
+    HIGH: { label: "bcp.priorityLabels.high", variant: "default" },
+    CRITICAL: { label: "bcp.priorityLabels.critical", variant: "destructive" },
 }
 
 const categoryLabels: Record<BCPCategory, string> = {
-    NATURAL_DISASTER: "Disastro Naturale",
-    CYBER_ATTACK: "Attacco Informatico",
-    INFRASTRUCTURE_FAILURE: "Guasto Infrastruttura",
-    HUMAN_ERROR: "Errore Umano",
-    SUPPLY_CHAIN: "Supply Chain",
-    PANDEMIC: "Pandemia",
-    OTHER: "Altro",
+    NATURAL_DISASTER: "bcp.categoryLabels.naturalDisaster",
+    CYBER_ATTACK: "bcp.categoryLabels.cyberAttack",
+    INFRASTRUCTURE_FAILURE: "bcp.categoryLabels.infrastructureFailure",
+    HUMAN_ERROR: "bcp.categoryLabels.humanError",
+    SUPPLY_CHAIN: "bcp.categoryLabels.supplyChain",
+    PANDEMIC: "bcp.categoryLabels.pandemic",
+    OTHER: "bcp.categoryLabels.other",
 }
 
 const testResultConfig: Record<BCPTestResult, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-    PASSED: { label: "Superato", variant: "default" },
-    PARTIAL: { label: "Parziale", variant: "secondary" },
-    FAILED: { label: "Fallito", variant: "destructive" },
+    PASSED: { label: "bcp.testResultLabels.passed", variant: "default" },
+    PARTIAL: { label: "bcp.testResultLabels.partial", variant: "secondary" },
+    FAILED: { label: "bcp.testResultLabels.failed", variant: "destructive" },
 }
 
 export default function BusinessContinuity() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [dialogOpen, setDialogOpen] = useState(false)
     const [selectedScenario, setSelectedScenario] = useState<BCPScenario | undefined>()
@@ -110,10 +112,10 @@ export default function BusinessContinuity() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["bcp-scenarios"] })
             setDialogOpen(false)
-            toast.success("Scenario BCP creato")
+            toast.success(t("bcp.toast.created"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nella creazione")
+            toast.error(error.response?.data?.detail || t("bcp.toast.createError"))
         },
     })
 
@@ -126,10 +128,10 @@ export default function BusinessContinuity() {
             await queryClient.invalidateQueries({ queryKey: ["bcp-scenarios"] })
             setDialogOpen(false)
             setSelectedScenario(undefined)
-            toast.success("Scenario BCP aggiornato")
+            toast.success(t("bcp.toast.updated"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nell'aggiornamento")
+            toast.error(error.response?.data?.detail || t("bcp.toast.updateError"))
         },
     })
 
@@ -140,10 +142,10 @@ export default function BusinessContinuity() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["bcp-scenarios"] })
             setScenarioToDelete(null)
-            toast.success("Scenario BCP eliminato")
+            toast.success(t("bcp.toast.deleted"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nell'eliminazione")
+            toast.error(error.response?.data?.detail || t("bcp.toast.deleteError"))
             setScenarioToDelete(null)
         },
     })
@@ -185,7 +187,7 @@ export default function BusinessContinuity() {
         : 0
 
     if (isLoading) {
-        return <div className="p-8">Caricamento Business Continuity...</div>
+        return <div className="p-8">{t("bcp.loading")}</div>
     }
 
     return (
@@ -195,19 +197,19 @@ export default function BusinessContinuity() {
                 <h2 className="text-3xl font-bold tracking-tight">Business Continuity</h2>
                 <Button onClick={handleNew}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Nuovo Scenario
+                    {t("bcp.newScenario")}
                 </Button>
             </div>
 
-            <PageHelp content={pageHelp["business-continuity"]} pageKey="business-continuity" />
+            <PageHelp content={getPageHelp()["business-continuity"]} pageKey="business-continuity" />
 
             {/* KPI Cards */}
             <div className="grid gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">
-                            Scenari Totali
-                            <HelpTooltip text={tooltips["bcp_scenarios"]?.text || "Scenari di continuita' operativa"} />
+                            {t("bcp.kpi.totalScenarios")}
+                            <HelpTooltip text={getTooltips()["bcp_scenarios"]?.text || t("bcp.kpi.totalScenariosTooltip")} />
                         </CardTitle>
                         <ShieldAlert className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
@@ -219,22 +221,22 @@ export default function BusinessContinuity() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">
-                            Testati
-                            <HelpTooltip text={tooltips["bcp_tested"]?.text || "Percentuale scenari testati"} />
+                            {t("bcp.kpi.tested")}
+                            <HelpTooltip text={getTooltips()["bcp_tested"]?.text || t("bcp.kpi.testedTooltip")} />
                         </CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{testedPct}%</div>
                         <p className="text-xs text-muted-foreground">
-                            {testedCount} / {total} scenari
+                            {testedCount} / {total} {t("bcp.kpi.scenarios")}
                         </p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">RTO Medio</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("bcp.kpi.avgRto")}</CardTitle>
                         <Timer className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -244,7 +246,7 @@ export default function BusinessContinuity() {
 
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Critici</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("bcp.kpi.critical")}</CardTitle>
                         <AlertTriangle className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -259,7 +261,7 @@ export default function BusinessContinuity() {
                     <div className="flex justify-between items-center">
                         <CardTitle className="flex items-center gap-2">
                             <Database className="h-5 w-5" />
-                            Scenari BCP / DRP
+                            {t("bcp.table.title")}
                         </CardTitle>
                         <div className="flex gap-2">
                             <Button
@@ -267,7 +269,7 @@ export default function BusinessContinuity() {
                                 size="sm"
                                 onClick={() => setStatusFilter(null)}
                             >
-                                Tutti
+                                {t("bcp.filters.all")}
                             </Button>
                             {(["DRAFT", "APPROVED", "TESTED", "NEEDS_REVIEW"] as BCPStatus[]).map((s) => (
                                 <Button
@@ -276,7 +278,7 @@ export default function BusinessContinuity() {
                                     size="sm"
                                     onClick={() => setStatusFilter(statusFilter === s ? null : s)}
                                 >
-                                    {statusConfig[s].label}
+                                    {t(statusConfig[s].label)}
                                 </Button>
                             ))}
                         </div>
@@ -287,13 +289,13 @@ export default function BusinessContinuity() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>ID</TableHead>
-                                <TableHead>Scenario</TableHead>
-                                <TableHead>Categoria</TableHead>
-                                <TableHead>Priorita'</TableHead>
-                                <TableHead>RTO / RPO</TableHead>
-                                <TableHead>Stato</TableHead>
-                                <TableHead>Ultimo Test</TableHead>
-                                <TableHead className="text-right">Azioni</TableHead>
+                                <TableHead>{t("bcp.table.scenario")}</TableHead>
+                                <TableHead>{t("bcp.table.category")}</TableHead>
+                                <TableHead>{t("bcp.table.priority")}</TableHead>
+                                <TableHead>{t("bcp.table.rtoRpo")}</TableHead>
+                                <TableHead>{t("bcp.table.status")}</TableHead>
+                                <TableHead>{t("bcp.table.lastTest")}</TableHead>
+                                <TableHead className="text-right">{t("bcp.table.actions")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -314,11 +316,11 @@ export default function BusinessContinuity() {
                                             </div>
                                         </TableCell>
                                         <TableCell className="text-sm">
-                                            {categoryLabels[s.category]}
+                                            {t(categoryLabels[s.category])}
                                         </TableCell>
                                         <TableCell>
                                             <Badge variant={priorityConfig[s.priority].variant}>
-                                                {priorityConfig[s.priority].label}
+                                                {t(priorityConfig[s.priority].label)}
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
@@ -339,7 +341,7 @@ export default function BusinessContinuity() {
                                         </TableCell>
                                         <TableCell>
                                             <Badge variant={statusConfig[s.status].variant}>
-                                                {statusConfig[s.status].label}
+                                                {t(statusConfig[s.status].label)}
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
@@ -351,12 +353,12 @@ export default function BusinessContinuity() {
                                                             variant={testResultConfig[s.test_result].variant}
                                                             className="ml-2 text-xs"
                                                         >
-                                                            {testResultConfig[s.test_result].label}
+                                                            {t(testResultConfig[s.test_result].label)}
                                                         </Badge>
                                                     )}
                                                 </div>
                                             ) : (
-                                                <span className="text-xs text-muted-foreground">Mai testato</span>
+                                                <span className="text-xs text-muted-foreground">{t("bcp.table.neverTested")}</span>
                                             )}
                                         </TableCell>
                                         <TableCell className="text-right">
@@ -385,8 +387,8 @@ export default function BusinessContinuity() {
                                 <TableRow>
                                     <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
                                         {statusFilter
-                                            ? "Nessuno scenario con questo stato"
-                                            : "Nessuno scenario BCP. Crea il primo scenario per iniziare."}
+                                            ? t("bcp.table.emptyFiltered")
+                                            : t("bcp.table.empty")}
                                     </TableCell>
                                 </TableRow>
                             )}
@@ -414,22 +416,21 @@ export default function BusinessContinuity() {
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Conferma Eliminazione</DialogTitle>
+                        <DialogTitle>{t("bcp.deleteDialog.title")}</DialogTitle>
                         <DialogDescription>
-                            Sei sicuro di voler eliminare lo scenario "
-                            {scenarioToDelete?.scenario_number}: {scenarioToDelete?.name}"?
+                            {t("bcp.deleteDialog.description", { number: scenarioToDelete?.scenario_number, name: scenarioToDelete?.name })}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setScenarioToDelete(null)}>
-                            Annulla
+                            {t("bcp.deleteDialog.cancel")}
                         </Button>
                         <Button
                             variant="destructive"
                             onClick={() => scenarioToDelete && deleteMutation.mutate(scenarioToDelete.id)}
                             disabled={deleteMutation.isPending}
                         >
-                            Elimina
+                            {t("bcp.deleteDialog.confirm")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

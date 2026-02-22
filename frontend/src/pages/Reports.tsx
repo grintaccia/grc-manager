@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from 'react-i18next'
 import { useQuery } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -34,20 +35,20 @@ interface ReportDef {
 }
 
 const REPORTS: ReportDef[] = [
-    // Core ISO 27001 Reports
+    // Report Core ISO 27001
     {
         id: "executive",
-        title: "Executive Summary",
-        description: "ISMS posture overview with compliance KPIs, risk summary, milestones, and key metrics for management review.",
+        title: "reports.items.executive.title",
+        description: "reports.items.executive.description",
         endpoint: "/reports/executive/pdf",
-        filename: "executive-summary.pdf",
+        filename: "riepilogo-esecutivo.pdf",
         icon: BarChart3,
         category: "core",
     },
     {
         id: "soa",
-        title: "Statement of Applicability",
-        description: "Full Annex A control matrix with applicability status, justification, and implementation details.",
+        title: "reports.items.soa.title",
+        description: "reports.items.soa.description",
         endpoint: "/reports/soa/pdf",
         filename: "statement-of-applicability.pdf",
         icon: ClipboardList,
@@ -55,75 +56,75 @@ const REPORTS: ReportDef[] = [
     },
     {
         id: "risks",
-        title: "Risk Register",
-        description: "Complete risk register with likelihood, impact, risk levels, treatment options, and review dates.",
+        title: "reports.items.risks.title",
+        description: "reports.items.risks.description",
         endpoint: "/reports/risks/pdf",
-        filename: "risk-register.pdf",
+        filename: "registro-rischi.pdf",
         icon: AlertTriangle,
         category: "core",
     },
-    // Asset & Resource Registers
+    // Registri Asset e Risorse
     {
         id: "assets",
-        title: "Asset Register",
-        description: "All assets with CIA (Confidentiality, Integrity, Availability) ratings and classification.",
+        title: "reports.items.assets.title",
+        description: "reports.items.assets.description",
         endpoint: "/reports/assets/pdf",
-        filename: "asset-register.pdf",
+        filename: "registro-asset.pdf",
         icon: Package,
         category: "registers",
     },
     {
         id: "vendors",
-        title: "Vendor Register",
-        description: "Third-party vendor inventory with criticality levels, contract dates, and contact details.",
+        title: "reports.items.vendors.title",
+        description: "reports.items.vendors.description",
         endpoint: "/reports/vendors/pdf",
-        filename: "vendor-register.pdf",
+        filename: "registro-fornitori.pdf",
         icon: Briefcase,
         category: "registers",
     },
     {
         id: "documents",
-        title: "Document Register",
-        description: "ISMS document inventory with status, version, reviewer, and next review dates.",
+        title: "reports.items.documents.title",
+        description: "reports.items.documents.description",
         endpoint: "/reports/documents/pdf",
-        filename: "document-register.pdf",
+        filename: "registro-documenti.pdf",
         icon: FileText,
         category: "registers",
     },
-    // Operational Reports
+    // Report Operativi
     {
         id: "non-conformities",
-        title: "Non-Conformity Register",
-        description: "All non-conformities with severity, root cause analysis, corrective/preventive actions, and status.",
+        title: "reports.items.nonConformities.title",
+        description: "reports.items.nonConformities.description",
         endpoint: "/reports/non-conformities/pdf",
-        filename: "non-conformity-register.pdf",
+        filename: "registro-non-conformita.pdf",
         icon: AlertOctagon,
         category: "operational",
     },
     {
         id: "incidents",
-        title: "Incident Register",
-        description: "Security incident log with category, severity, response timeline, and corrective actions taken.",
+        title: "reports.items.incidents.title",
+        description: "reports.items.incidents.description",
         endpoint: "/reports/incidents/pdf",
-        filename: "incident-register.pdf",
+        filename: "registro-incidenti.pdf",
         icon: Flame,
         category: "operational",
     },
     {
         id: "bcp",
-        title: "Business Continuity Plan",
-        description: "BCP scenarios with RTO/RPO targets, recovery strategies, test results, and responsible parties.",
+        title: "reports.items.bcp.title",
+        description: "reports.items.bcp.description",
         endpoint: "/reports/bcp/pdf",
-        filename: "business-continuity-plan.pdf",
+        filename: "piano-continuita-operativa.pdf",
         icon: ShieldAlert,
         category: "operational",
     },
     {
         id: "training",
-        title: "Training Compliance",
-        description: "Training completion by campaign and person, with overdue tracking and compliance percentages.",
+        title: "reports.items.training.title",
+        description: "reports.items.training.description",
         endpoint: "/reports/training/pdf",
-        filename: "training-compliance.pdf",
+        filename: "conformita-formazione.pdf",
         icon: BookOpenCheck,
         category: "operational",
     },
@@ -131,16 +132,16 @@ const REPORTS: ReportDef[] = [
 
 const CATEGORY_LABELS: Record<string, { title: string; description: string }> = {
     core: {
-        title: "Core ISO 27001 Reports",
-        description: "Key deliverables for certification audits and management reviews",
+        title: "reports.categories.core.title",
+        description: "reports.categories.core.description",
     },
     registers: {
-        title: "Asset & Resource Registers",
-        description: "Inventory reports for assets, vendors, and documentation",
+        title: "reports.categories.registers.title",
+        description: "reports.categories.registers.description",
     },
     operational: {
-        title: "Operational Reports",
-        description: "Incident management, non-conformities, BCP, and training compliance",
+        title: "reports.categories.operational.title",
+        description: "reports.categories.operational.description",
     },
 }
 
@@ -169,6 +170,7 @@ interface AuditSummary {
 // ── Component ───────────────────────────────────────────────────────────
 
 export default function Reports() {
+    const { t } = useTranslation()
     const [downloading, setDownloading] = useState<string | null>(null)
 
     // Fetch audits for per-audit report selector
@@ -185,10 +187,10 @@ export default function Reports() {
         try {
             const res = await api.get(report.endpoint, { responseType: "blob" })
             downloadBlob(new Blob([res.data], { type: "application/pdf" }), report.filename)
-            toast.success(`${report.title} downloaded`)
+            toast.success(t('reports.toast.downloaded', { title: t(report.title) }))
         } catch (err: any) {
             console.error("Report download failed:", err)
-            toast.error(`Failed to generate ${report.title}`)
+            toast.error(t('reports.toast.downloadError', { title: t(report.title) }))
         } finally {
             setDownloading(null)
         }
@@ -204,10 +206,10 @@ export default function Reports() {
                 new Blob([res.data], { type: "application/pdf" }),
                 `audit-report-${safeName}.pdf`
             )
-            toast.success(`Audit report downloaded`)
+            toast.success(t('reports.toast.auditDownloaded'))
         } catch (err: any) {
             console.error("Audit report download failed:", err)
-            toast.error("Failed to generate audit report")
+            toast.error(t('reports.toast.auditDownloadError'))
         } finally {
             setDownloading(null)
         }
@@ -217,15 +219,15 @@ export default function Reports() {
 
     return (
         <div className="space-y-6">
-            {/* Page Header */}
+            {/* Intestazione Pagina */}
             <div>
-                <h1 className="text-3xl font-bold">Reports</h1>
+                <h1 className="text-3xl font-bold">{t('reports.title')}</h1>
                 <p className="text-muted-foreground mt-1">
-                    Generate PDF reports for ISO 27001 compliance, audits, and management review
+                    {t('reports.subtitle')}
                 </p>
             </div>
 
-            {/* Quick Stats */}
+            {/* Statistiche Rapide */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Card>
                     <CardContent className="pt-6">
@@ -235,7 +237,7 @@ export default function Reports() {
                             </div>
                             <div>
                                 <p className="text-2xl font-bold">{REPORTS.length + 1}</p>
-                                <p className="text-sm text-muted-foreground">Report Types</p>
+                                <p className="text-sm text-muted-foreground">{t('reports.stats.reportTypes')}</p>
                             </div>
                         </div>
                     </CardContent>
@@ -248,7 +250,7 @@ export default function Reports() {
                             </div>
                             <div>
                                 <p className="text-2xl font-bold">{REPORTS.filter(r => r.category === "core").length}</p>
-                                <p className="text-sm text-muted-foreground">Core Certification Reports</p>
+                                <p className="text-sm text-muted-foreground">{t('reports.stats.coreCertificationReports')}</p>
                             </div>
                         </div>
                     </CardContent>
@@ -261,7 +263,7 @@ export default function Reports() {
                             </div>
                             <div>
                                 <p className="text-2xl font-bold">PDF</p>
-                                <p className="text-sm text-muted-foreground">Export Format</p>
+                                <p className="text-sm text-muted-foreground">{t('reports.stats.exportFormat')}</p>
                             </div>
                         </div>
                     </CardContent>
@@ -276,8 +278,8 @@ export default function Reports() {
                 return (
                     <div key={cat} className="space-y-3">
                         <div>
-                            <h2 className="text-xl font-semibold">{catInfo.title}</h2>
-                            <p className="text-sm text-muted-foreground">{catInfo.description}</p>
+                        <h2 className="text-xl font-semibold">{t(catInfo.title)}</h2>
+                            <p className="text-sm text-muted-foreground">{t(catInfo.description)}</p>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {catReports.map((report) => {
@@ -293,7 +295,7 @@ export default function Reports() {
                                                         <Icon className="h-5 w-5 text-muted-foreground" />
                                                     </div>
                                                     <div>
-                                                        <CardTitle className="text-base">{report.title}</CardTitle>
+                                                        <CardTitle className="text-base">{t(report.title)}</CardTitle>
                                                         <Badge variant="outline" className="mt-1 text-xs">PDF</Badge>
                                                     </div>
                                                 </div>
@@ -301,7 +303,7 @@ export default function Reports() {
                                         </CardHeader>
                                         <CardContent className="flex-1 flex flex-col justify-between">
                                             <p className="text-sm text-muted-foreground mb-4">
-                                                {report.description}
+                                                {t(report.description)}
                                             </p>
                                             <Button
                                                 onClick={() => handleDownload(report)}
@@ -314,7 +316,7 @@ export default function Reports() {
                                                 ) : (
                                                     <Download className="h-4 w-4 mr-2" />
                                                 )}
-                                                {isLoading ? "Generating..." : "Download PDF"}
+                                                {isLoading ? t('reports.actions.generating') : t('reports.actions.downloadPDF')}
                                             </Button>
                                         </CardContent>
                                     </Card>
@@ -325,12 +327,12 @@ export default function Reports() {
                 )
             })}
 
-            {/* Per-Audit Reports */}
+            {/* Report per Audit */}
             <div className="space-y-3">
                 <div>
-                    <h2 className="text-xl font-semibold">Audit Reports</h2>
+                    <h2 className="text-xl font-semibold">{t('reports.auditReports.title')}</h2>
                     <p className="text-sm text-muted-foreground">
-                        Generate a detailed report for a specific audit including findings and conclusions
+                        {t('reports.auditReports.description')}
                     </p>
                 </div>
                 <Card>
@@ -390,7 +392,7 @@ export default function Reports() {
                             </div>
                         ) : (
                             <p className="text-sm text-muted-foreground text-center py-4">
-                                No audits found. Create an audit first to generate audit reports.
+                                {t('reports.auditReports.empty')}
                             </p>
                         )}
                     </CardContent>

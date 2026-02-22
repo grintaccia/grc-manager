@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from "react"
 import { useForm } from "react-hook-form"
 import { useQuery } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import {
@@ -35,13 +36,13 @@ import { api } from "@/lib/api"
 import { X, Search, FileText, CheckCircle2, Send, RotateCcw } from "lucide-react"
 
 const formSchema = z.object({
-    code: z.string().min(1, "Code is required."),
-    title: z.string().min(2, "Title must be at least 2 characters."),
-    type: z.string().min(1, "Type is required."),
+    code: z.string().min(1, "Il codice e' obbligatorio."),
+    title: z.string().min(2, "Il titolo deve avere almeno 2 caratteri."),
+    type: z.string().min(1, "Il tipo e' obbligatorio."),
     status: z.enum(["DRAFT", "REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"]),
-    version: z.string().min(1, "Version is required."),
-    google_drive_url: z.string().url("Invalid URL.").optional().or(z.literal("")),
-    reviewer_email: z.string().email("Invalid email.").optional().or(z.literal("")),
+    version: z.string().min(1, "La versione e' obbligatoria."),
+    google_drive_url: z.string().url("URL non valido.").optional().or(z.literal("")),
+    reviewer_email: z.string().email("Email non valida.").optional().or(z.literal("")),
     next_review_date: z.string().optional(),
     description: z.string().optional(),
     control_ids: z.array(z.string()).optional(),
@@ -58,22 +59,23 @@ interface DocumentDialogProps {
 /** Status transitions the user can trigger via workflow buttons (not the dropdown). */
 const WORKFLOW_ACTIONS: Record<DocumentStatus, { label: string; target: DocumentStatus; icon: typeof Send; variant?: "default" | "outline" | "destructive" }[]> = {
     DRAFT: [
-        { label: "Submit for Review", target: "REVIEW", icon: Send },
+        { label: "documentDialog.workflow.sendForReview", target: "REVIEW", icon: Send },
     ],
     REVIEW: [
-        { label: "Approve", target: "APPROVED", icon: CheckCircle2 },
-        { label: "Return to Draft", target: "DRAFT", icon: RotateCcw, variant: "outline" },
+        { label: "documentDialog.workflow.approve", target: "APPROVED", icon: CheckCircle2 },
+        { label: "documentDialog.workflow.backToDraft", target: "DRAFT", icon: RotateCcw, variant: "outline" },
     ],
     APPROVED: [
-        { label: "Publish", target: "PUBLISHED", icon: Send },
+        { label: "documentDialog.workflow.publish", target: "PUBLISHED", icon: Send },
     ],
     PUBLISHED: [],
     ARCHIVED: [
-        { label: "Reactivate", target: "DRAFT", icon: RotateCcw, variant: "outline" },
+        { label: "documentDialog.workflow.reactivate", target: "DRAFT", icon: RotateCcw, variant: "outline" },
     ],
 }
 
 export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoading }: DocumentDialogProps) {
+    const { t } = useTranslation()
     const [controlSearch, setControlSearch] = useState("")
 
     const toDateInput = (v?: string) => {
@@ -191,9 +193,9 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>{document ? "Edit Document" : "Add New Document"}</DialogTitle>
+                    <DialogTitle>{document ? t('documentDialog.editTitle') : t('documentDialog.addTitle')}</DialogTitle>
                     <DialogDescription>
-                        {document ? "Update the document details." : "Add a new policy or procedure."}
+                        {document ? t('documentDialog.editDescription') : t('documentDialog.addDescription')}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -204,9 +206,9 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                             <div className="text-xs bg-green-500/10 border border-green-500/20 rounded-md px-3 py-2 flex items-center gap-2">
                                 <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
                                 <span>
-                                    Approved by <strong>{document.reviewed_by}</strong>
+                                    {t('documentDialog.approvedBy')} <strong>{document.reviewed_by}</strong>
                                     {document.reviewed_at && (
-                                        <> on {new Date(document.reviewed_at).toLocaleDateString()}</>
+                                        <> {t('documentDialog.approvedOn')} {new Date(document.reviewed_at).toLocaleDateString("it-IT")}</>
                                     )}
                                 </span>
                             </div>
@@ -223,7 +225,7 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                                         onClick={() => handleWorkflowAction(action.target)}
                                     >
                                         <action.icon className="mr-1.5 h-3.5 w-3.5" />
-                                        {action.label}
+                                        {t(action.label)}
                                     </Button>
                                 ))}
                             </div>
@@ -239,9 +241,9 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                                 name="code"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Code</FormLabel>
+                                        <FormLabel>{t('documentDialog.labels.code')}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="POL-001" {...field} />
+                                            <Input placeholder={t('documentDialog.placeholders.code')} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -253,9 +255,9 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                                     name="title"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Title</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder="Information Security Policy" {...field} />
+                                        <FormLabel>{t('documentDialog.labels.title')}</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder={t('documentDialog.placeholders.title')} {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -269,20 +271,20 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                                 name="type"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Type</FormLabel>
+                                        <FormLabel>{t('documentDialog.labels.type')}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select type" />
+                                                    <SelectValue placeholder={t('documentDialog.placeholders.type')} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="Policy">Policy</SelectItem>
-                                                <SelectItem value="Procedure">Procedure</SelectItem>
-                                                <SelectItem value="Standard">Standard</SelectItem>
-                                                <SelectItem value="Guideline">Guideline</SelectItem>
-                                                <SelectItem value="Template">Template</SelectItem>
-                                                <SelectItem value="Record">Record</SelectItem>
+                                                <SelectItem value="Policy">{t('documentDialog.types.policy')}</SelectItem>
+                                                <SelectItem value="Procedure">{t('documentDialog.types.procedure')}</SelectItem>
+                                                <SelectItem value="Standard">{t('documentDialog.types.standard')}</SelectItem>
+                                                <SelectItem value="Guideline">{t('documentDialog.types.guideline')}</SelectItem>
+                                                <SelectItem value="Template">{t('documentDialog.types.template')}</SelectItem>
+                                                <SelectItem value="Record">{t('documentDialog.types.record')}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -294,19 +296,19 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                                 name="status"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Status</FormLabel>
+                                        <FormLabel>{t('documentDialog.labels.status')}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select status" />
+                                                    <SelectValue placeholder={t('documentDialog.placeholders.status')} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="DRAFT">Draft</SelectItem>
-                                                <SelectItem value="REVIEW">In Review</SelectItem>
-                                                <SelectItem value="APPROVED">Approved</SelectItem>
-                                                <SelectItem value="PUBLISHED">Published</SelectItem>
-                                                <SelectItem value="ARCHIVED">Archived</SelectItem>
+                                                <SelectItem value="DRAFT">{t('documentDialog.statuses.draft')}</SelectItem>
+                                                <SelectItem value="REVIEW">{t('documentDialog.statuses.review')}</SelectItem>
+                                                <SelectItem value="APPROVED">{t('documentDialog.statuses.approved')}</SelectItem>
+                                                <SelectItem value="PUBLISHED">{t('documentDialog.statuses.published')}</SelectItem>
+                                                <SelectItem value="ARCHIVED">{t('documentDialog.statuses.archived')}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -318,9 +320,9 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                                 name="version"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Version</FormLabel>
+                                        <FormLabel>{t('documentDialog.labels.version')}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="1.0" {...field} />
+                                            <Input placeholder={t('documentDialog.placeholders.version')} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -333,9 +335,9 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                                 name="reviewer_email"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Assigned Reviewer</FormLabel>
+                                        <FormLabel>{t('documentDialog.labels.reviewerEmail')}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="reviewer@example.com" {...field} />
+                                            <Input placeholder={t('documentDialog.placeholders.reviewerEmail')} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -346,7 +348,7 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                                 name="next_review_date"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Next Review Date</FormLabel>
+                                        <FormLabel>{t('documentDialog.labels.nextReviewDate')}</FormLabel>
                                         <FormControl>
                                             <Input type="date" {...field} />
                                         </FormControl>
@@ -360,7 +362,7 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                             name="google_drive_url"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Google Drive URL</FormLabel>
+                                    <FormLabel>{t('documentDialog.labels.googleDriveUrl')}</FormLabel>
                                     <FormControl>
                                         <Input placeholder="https://drive.google.com/..." {...field} />
                                     </FormControl>
@@ -373,9 +375,9 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                             name="description"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Description</FormLabel>
+                                    <FormLabel>{t('documentDialog.labels.description')}</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder="Document description..." {...field} />
+                                        <Textarea placeholder={t('documentDialog.placeholders.description')} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -386,10 +388,10 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                         <div className="space-y-2">
                             <FormLabel className="flex items-center gap-2">
                                 <FileText className="h-4 w-4" />
-                                Linked Annex A Controls
+                                {t('documentDialog.labels.linkedControls')}
                             </FormLabel>
                             <p className="text-xs text-muted-foreground">
-                                Select the ISO 27001 controls this document supports or addresses.
+                                {t('documentDialog.controlsDescription')}
                             </p>
 
                             {/* Selected controls as badges */}
@@ -417,7 +419,7 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                             <div className="relative">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
-                                    placeholder="Search controls (e.g. A.5.1 or 'Access')"
+                                    placeholder={t('documentDialog.placeholders.controlSearch')}
                                     className="pl-9"
                                     value={controlSearch}
                                     onChange={(e) => setControlSearch(e.target.value)}
@@ -428,7 +430,7 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                             <div className="border rounded-md max-h-[160px] overflow-y-auto">
                                 {filteredControls.length === 0 ? (
                                     <div className="p-3 text-sm text-muted-foreground text-center">
-                                        {controls ? "No controls match your search" : "Loading controls..."}
+                                        {controls ? t('documentDialog.noControlsFound') : t('documentDialog.loadingControls')}
                                     </div>
                                 ) : (
                                     filteredControls.map(ctrl => {
@@ -451,16 +453,16 @@ export function DocumentDialog({ open, onOpenChange, document, onSubmit, isLoadi
                                 )}
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                {selectedControlIds.length} control{selectedControlIds.length !== 1 ? 's' : ''} linked
+                                {t('documentDialog.linkedControlsCount', { count: selectedControlIds.length })}
                             </p>
                         </div>
 
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                                Cancel
+                                {t('common.actions.cancel')}
                             </Button>
                             <Button type="submit" disabled={isLoading}>
-                                {isLoading ? "Saving..." : "Save Document"}
+                                {isLoading ? t('common.states.saving') : t('documentDialog.saveDocument')}
                             </Button>
                         </DialogFooter>
                     </form>

@@ -307,6 +307,7 @@ class Evidence(Base):
     collected_at = Column(DateTime(timezone=True), server_default=func.now())
     valid_until = Column(DateTime(timezone=True), nullable=True)  # Evidence expiry date
     is_automated = Column(Boolean, default=False)
+    notes = Column(Text, nullable=True)  # Free-text description / explanation
     
     control = relationship("Control", back_populates="evidence")
 

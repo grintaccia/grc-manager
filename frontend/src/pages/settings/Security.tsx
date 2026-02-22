@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import { api } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -29,6 +30,7 @@ const securitySchema = z.object({
 type SecurityFormValues = z.infer<typeof securitySchema>
 
 export default function SecuritySettingsPage() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [corsOrigins, setCorsOrigins] = useState<string[]>([])
     const [newOrigin, setNewOrigin] = useState("")
@@ -69,11 +71,11 @@ export default function SecuritySettingsPage() {
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["settings-security"] })
-            toast.success("Security settings saved")
+            toast.success(t("settingsSecurity.saveSuccess"))
         },
         onError: (err: any) => {
             const detail = err.response?.data?.detail
-            toast.error(detail || "Failed to save security settings")
+            toast.error(detail || t("settingsSecurity.saveError"))
         },
     })
 
@@ -82,11 +84,11 @@ export default function SecuritySettingsPage() {
         if (!trimmed) return
 
         if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
-            setOriginError("Origin must start with http:// or https://")
+            setOriginError(t("settingsSecurity.originMustStartWithHttp"))
             return
         }
         if (corsOrigins.includes(trimmed)) {
-            setOriginError("Origin already in the list")
+            setOriginError(t("settingsSecurity.originAlreadyExists"))
             return
         }
 
@@ -121,9 +123,9 @@ export default function SecuritySettingsPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h2 className="text-3xl font-bold tracking-tight">Security Settings</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t("settingsSecurity.title")}</h2>
                 <p className="text-muted-foreground mt-1">
-                    Configure authentication and cross-origin settings.
+                    {t("settingsSecurity.subtitle")}
                 </p>
             </div>
 
@@ -132,11 +134,10 @@ export default function SecuritySettingsPage() {
                     {/* Token Expiry */}
                     <Card>
                         <CardHeader>
-                            <CardTitle>Authentication</CardTitle>
-                            <CardDescription>
-                                Control how long JWT access tokens remain valid. Shorter durations
-                                are more secure but require more frequent logins.
-                            </CardDescription>
+                        <CardTitle>{t("settingsSecurity.authentication")}</CardTitle>
+                        <CardDescription>
+                            {t("settingsSecurity.authenticationDescription")}
+                        </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <FormField
@@ -144,7 +145,7 @@ export default function SecuritySettingsPage() {
                                 name="access_token_expire_minutes"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Token Expiry (minutes)</FormLabel>
+                                        <FormLabel>{t("settingsSecurity.tokenExpiry")}</FormLabel>
                                         <FormControl>
                                             <Input
                                                 type="number"
@@ -155,7 +156,7 @@ export default function SecuritySettingsPage() {
                                         </FormControl>
                                         <FormMessage />
                                         <p className="text-xs text-muted-foreground">
-                                            Range: 5 - 1440 minutes (24 hours). Default: 30 minutes.
+                                            {t("settingsSecurity.tokenExpiryHelp")}
                                         </p>
                                     </FormItem>
                                 )}
@@ -171,14 +172,12 @@ export default function SecuritySettingsPage() {
                                 <Badge />
                             </CardTitle>
                             <CardDescription>
-                                Allowed origins for cross-origin requests. The backend defaults are
-                                included when no custom origins are configured.
+                                {t("settingsSecurity.corsDescription")}
                             </CardDescription>
                             <div className="flex items-start gap-2 rounded-md border border-yellow-200 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-950 p-3 mt-2">
                                 <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500 mt-0.5 shrink-0" />
                                 <p className="text-sm text-yellow-800 dark:text-yellow-200">
-                                    CORS changes require a backend service restart to take effect.
-                                    After saving, restart the backend container.
+                                    {t("settingsSecurity.corsWarning")}
                                 </p>
                             </div>
                         </CardHeader>
@@ -203,7 +202,7 @@ export default function SecuritySettingsPage() {
 
                             {corsOrigins.length === 0 ? (
                                 <p className="text-sm text-muted-foreground py-2">
-                                    No custom origins configured. Backend defaults will be used.
+                                    {t("settingsSecurity.noCustomOrigins")}
                                 </p>
                             ) : (
                                 <div className="space-y-2">
@@ -236,7 +235,7 @@ export default function SecuritySettingsPage() {
                             ) : (
                                 <Save className="mr-2 h-4 w-4" />
                             )}
-                            Save Changes
+                            {t("settingsSecurity.saveChanges")}
                         </Button>
                     </div>
                 </form>
@@ -247,9 +246,10 @@ export default function SecuritySettingsPage() {
 
 /* Inline badge — avoids importing from shadcn since we only need a simple label */
 function Badge() {
+    const { t } = useTranslation()
     return (
         <span className="ml-1 rounded bg-yellow-100 dark:bg-yellow-900 px-1.5 py-0.5 text-xs font-normal text-yellow-700 dark:text-yellow-300">
-            Requires restart
+            {t("settingsSecurity.requiresRestart")}
         </span>
     )
 }

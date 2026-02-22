@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { ReadinessBreakdown } from "@/types"
 import { Target, ArrowRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 interface AuditReadinessCardProps {
     score: number
@@ -14,12 +15,12 @@ function getScoreColor(score: number) {
     return { text: "text-red-600 dark:text-red-400", bg: "bg-red-500", ring: "stroke-red-500", badge: "destructive" as const }
 }
 
-function getScoreLabel(score: number) {
-    if (score >= 80) return "Audit Ready"
-    if (score >= 60) return "Good Progress"
-    if (score >= 40) return "Needs Work"
-    if (score >= 20) return "Early Stage"
-    return "Just Started"
+function getScoreLabel(score: number): string {
+    if (score >= 80) return "auditReadiness.labels.auditReady"
+    if (score >= 60) return "auditReadiness.labels.goodProgress"
+    if (score >= 40) return "auditReadiness.labels.needsImprovement"
+    if (score >= 20) return "auditReadiness.labels.earlyStage"
+    return "auditReadiness.labels.justStarted"
 }
 
 function getBarColor(score: number) {
@@ -67,6 +68,7 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
 }
 
 export function AuditReadinessCard({ score, breakdown }: AuditReadinessCardProps) {
+    const { t } = useTranslation()
     const colors = getScoreColor(score)
     const label = getScoreLabel(score)
 
@@ -79,9 +81,9 @@ export function AuditReadinessCard({ score, breakdown }: AuditReadinessCardProps
             <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <div className="flex items-center gap-2">
                     <Target className="h-5 w-5 text-muted-foreground" />
-                    <CardTitle className="text-lg">Audit Readiness Score</CardTitle>
+                    <CardTitle className="text-lg">{t("auditReadiness.title")}</CardTitle>
                 </div>
-                <Badge variant={colors.badge}>{label}</Badge>
+                <Badge variant={colors.badge}>{t(label)}</Badge>
             </CardHeader>
             <CardContent>
                 <div className="grid gap-6 md:grid-cols-[160px_1fr]">
@@ -89,7 +91,7 @@ export function AuditReadinessCard({ score, breakdown }: AuditReadinessCardProps
                     <div className="flex flex-col items-center justify-center gap-2">
                         <ScoreRing score={score} color={colors.ring} />
                         <p className="text-xs text-muted-foreground text-center">
-                            Weighted composite score
+                            {t("auditReadiness.compositeScore")}
                         </p>
                     </div>
 
@@ -101,7 +103,7 @@ export function AuditReadinessCard({ score, breakdown }: AuditReadinessCardProps
                                     <span className="font-medium">{dim.label}</span>
                                     <span className="text-muted-foreground">
                                         {dim.score}%
-                                        <span className="text-xs ml-1">({Math.round(dim.weight * 100)}% weight)</span>
+                                        <span className="text-xs ml-1">({t("auditReadiness.weight", { value: Math.round(dim.weight * 100) })})</span>
                                     </span>
                                 </div>
                                 {/* Custom progress bar with dynamic color */}
@@ -120,8 +122,8 @@ export function AuditReadinessCard({ score, breakdown }: AuditReadinessCardProps
                             <div className="mt-2 flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm">
                                 <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                                 <span className="text-muted-foreground">
-                                    <span className="font-medium text-foreground">Priority:</span>{" "}
-                                    Improve <span className="font-medium text-foreground">{weakest.label}</span> ({weakest.score}%) for the biggest impact on your readiness score.
+                                    <span className="font-medium text-foreground">{t("auditReadiness.priority")}:</span>{" "}
+                                    {t("auditReadiness.improve", { label: weakest.label, score: weakest.score })}
                                 </span>
                             </div>
                         )}

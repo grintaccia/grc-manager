@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react"
+import { useTranslation } from "react-i18next"
 import { useForm } from "react-hook-form"
 import { useQuery } from "@tanstack/react-query"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -47,6 +48,7 @@ export default function CampaignDialog({
     onSubmit,
     isLoading,
 }: CampaignDialogProps) {
+    const { t } = useTranslation()
     const form = useForm<CampaignFormData>({
         resolver: zodResolver(campaignSchema),
         defaultValues: {
@@ -73,7 +75,7 @@ export default function CampaignDialog({
         if (!people) return []
         const deptMap = new Map<string, Person[]>()
         for (const p of people) {
-            const dept = p.department || "Senza reparto"
+            const dept = p.department || t("campaignDialog.noDepartment")
             if (!deptMap.has(dept)) deptMap.set(dept, [])
             deptMap.get(dept)!.push(p)
         }
@@ -148,7 +150,7 @@ export default function CampaignDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[550px] max-h-[85vh] flex flex-col">
                 <DialogHeader>
-                    <DialogTitle>Nuova Campagna Formativa</DialogTitle>
+                    <DialogTitle>{t("campaignDialog.title")}</DialogTitle>
                 </DialogHeader>
                 <form
                     onSubmit={form.handleSubmit(handleSubmit)}
@@ -158,11 +160,11 @@ export default function CampaignDialog({
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="campaign_name">
-                                Nome Campagna *
+                                {t("campaignDialog.campaignName")}
                             </Label>
                             <Input
                                 id="campaign_name"
-                                placeholder="es. Security Awareness Q2"
+                                placeholder={t("campaignDialog.campaignNamePlaceholder")}
                                 {...form.register("campaign_name")}
                             />
                             {form.formState.errors.campaign_name && (
@@ -172,7 +174,7 @@ export default function CampaignDialog({
                             )}
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="due_date">Scadenza</Label>
+                            <Label htmlFor="due_date">{t("campaignDialog.dueDate")}</Label>
                             <Input
                                 id="due_date"
                                 type="date"
@@ -186,10 +188,10 @@ export default function CampaignDialog({
                         <div className="flex items-center justify-between">
                             <Label className="flex items-center gap-2">
                                 <Users className="h-4 w-4" />
-                                Assegna a
+                                {t("campaignDialog.assignTo")}
                             </Label>
                             <Badge variant="secondary">
-                                {selectedIds.size} / {people?.length || 0} selezionati
+                                {t("campaignDialog.selectedCount", { selected: selectedIds.size, total: people?.length || 0 })}
                             </Badge>
                         </div>
 
@@ -201,7 +203,7 @@ export default function CampaignDialog({
                                 onChange={toggleSelectAll}
                                 className="h-4 w-4 rounded border-gray-300 accent-primary"
                             />
-                            <span className="text-sm font-medium">Seleziona tutti</span>
+                            <span className="text-sm font-medium">{t("campaignDialog.selectAll")}</span>
                         </label>
 
                         {/* Department groups */}
@@ -260,7 +262,7 @@ export default function CampaignDialog({
                             variant="outline"
                             onClick={() => onOpenChange(false)}
                         >
-                            Annulla
+                            {t("common.actions.cancel")}
                         </Button>
                         <Button
                             type="submit"
@@ -269,7 +271,7 @@ export default function CampaignDialog({
                             {isLoading && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
-                            Crea Campagna ({selectedIds.size})
+                            {t("campaignDialog.createCampaign", { count: selectedIds.size })}
                         </Button>
                     </DialogFooter>
                 </form>

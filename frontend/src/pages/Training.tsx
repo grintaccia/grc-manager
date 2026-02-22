@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import {
@@ -46,19 +47,20 @@ import CampaignDialog, { CampaignSubmitData } from "@/components/training/Campai
 import AssignPeopleDialog from "@/components/training/AssignPeopleDialog"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 import { HelpTooltip } from "@/components/help/HelpTooltip"
-import { tooltips } from "@/data/helpContent"
+import { getTooltips } from "@/data/helpContent"
 
 type TrainingStatus = "Assigned" | "Completed" | "Overdue"
 
 const statusConfig: Record<TrainingStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-    Assigned: { label: "Assegnato", variant: "secondary" },
-    Completed: { label: "Completato", variant: "default" },
-    Overdue: { label: "Scaduto", variant: "destructive" },
+    Assigned: { label: "training.statusLabels.assigned", variant: "secondary" },
+    Completed: { label: "training.statusLabels.completed", variant: "default" },
+    Overdue: { label: "training.statusLabels.overdue", variant: "destructive" },
 }
 
 export default function Training() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [campaignFilter, setCampaignFilter] = useState<string | null>(null)
     const [statusFilter, setStatusFilter] = useState<TrainingStatus | null>(null)
@@ -114,10 +116,10 @@ export default function Training() {
             await queryClient.invalidateQueries({ queryKey: ["training-campaigns"] })
             await queryClient.invalidateQueries({ queryKey: ["training-records"] })
             setCampaignDialogOpen(false)
-            toast.success(data.message || "Campagna creata")
+            toast.success(data.message || t("training.toast.campaignCreated"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nella creazione della campagna")
+            toast.error(error.response?.data?.detail || t("training.toast.campaignCreateError"))
         },
     })
 
@@ -129,10 +131,10 @@ export default function Training() {
             await queryClient.invalidateQueries({ queryKey: ["training-campaigns"] })
             await queryClient.invalidateQueries({ queryKey: ["training-records"] })
             setCampaignToDelete(null)
-            toast.success("Campagna eliminata")
+            toast.success(t("training.toast.campaignDeleted"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nell'eliminazione della campagna")
+            toast.error(error.response?.data?.detail || t("training.toast.campaignDeleteError"))
             setCampaignToDelete(null)
         },
     })
@@ -145,10 +147,10 @@ export default function Training() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["training-campaigns"] })
             await queryClient.invalidateQueries({ queryKey: ["training-records"] })
-            toast.success("Formazione completata")
+            toast.success(t("training.toast.completed"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nell'aggiornamento")
+            toast.error(error.response?.data?.detail || t("training.toast.completeError"))
         },
     })
 
@@ -160,10 +162,10 @@ export default function Training() {
             await queryClient.invalidateQueries({ queryKey: ["training-campaigns"] })
             await queryClient.invalidateQueries({ queryKey: ["training-records"] })
             setRecordToDelete(null)
-            toast.success("Record eliminato")
+            toast.success(t("training.toast.recordDeleted"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nell'eliminazione")
+            toast.error(error.response?.data?.detail || t("training.toast.recordDeleteError"))
             setRecordToDelete(null)
         },
     })
@@ -180,10 +182,10 @@ export default function Training() {
             await queryClient.invalidateQueries({ queryKey: ["training-campaigns"] })
             await queryClient.invalidateQueries({ queryKey: ["training-records"] })
             setAssignCampaign(null)
-            toast.success(data.message || "Persone aggiunte")
+            toast.success(data.message || t("training.toast.peopleAssigned"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nell'assegnazione")
+            toast.error(error.response?.data?.detail || t("training.toast.assignError"))
         },
     })
 
@@ -196,29 +198,29 @@ export default function Training() {
     const campaignCount = campaigns?.length || 0
 
     if (loadingCampaigns && loadingRecords) {
-        return <div className="p-8">Caricamento formazione...</div>
+        return <div className="p-8">{t("training.loading")}</div>
     }
 
     return (
         <div className="space-y-6">
             {/* Header */}
             <div className="flex justify-between items-center">
-                <h2 className="text-3xl font-bold tracking-tight">Formazione</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t("training.title")}</h2>
                 <Button onClick={() => setCampaignDialogOpen(true)}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Nuova Campagna
+                    {t("training.newCampaign")}
                 </Button>
             </div>
 
-            <PageHelp content={pageHelp["training"]} pageKey="training" />
+            <PageHelp content={getPageHelp()["training"]} pageKey="training" />
 
             {/* KPI Cards */}
             <div className="grid gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">
-                            Campagne Attive
-                            <HelpTooltip text={tooltips["training_campaigns"]?.text || "Campagne formative attive"} />
+                            {t("training.kpi.activeCampaigns")}
+                            <HelpTooltip text={getTooltips()["training_campaigns"]?.text || t("training.tooltips.campaigns")} />
                         </CardTitle>
                         <BookOpen className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
@@ -230,8 +232,8 @@ export default function Training() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">
-                            Completamento
-                            <HelpTooltip text={tooltips["training_completion"]?.text || "Percentuale completamento formazione"} />
+                            {t("training.kpi.completion")}
+                            <HelpTooltip text={getTooltips()["training_completion"]?.text || t("training.tooltips.completion")} />
                         </CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
@@ -239,14 +241,14 @@ export default function Training() {
                         <div className="text-2xl font-bold">{completionPct}%</div>
                         <Progress value={completionPct} className="mt-2" />
                         <p className="text-xs text-muted-foreground mt-1">
-                            {completedCount} / {totalRecords} completati
+                            {t("training.completedOf", { completed: completedCount, total: totalRecords })}
                         </p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">In Corso</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("training.kpi.inProgress")}</CardTitle>
                         <Clock className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -258,7 +260,7 @@ export default function Training() {
 
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Scaduti</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("training.kpi.overdue")}</CardTitle>
                         <AlertTriangle className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -272,7 +274,7 @@ export default function Training() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <GraduationCap className="h-5 w-5" />
-                        Campagne Formative
+                        {t("training.campaignsTitle")}
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -302,7 +304,7 @@ export default function Training() {
                                                         variant="ghost"
                                                         size="sm"
                                                         className="h-6 w-6 p-0 text-muted-foreground hover:text-primary"
-                                                        title="Aggiungi Persone"
+                                                         title={t("training.addPeople")}
                                                         onClick={(e) => {
                                                             e.stopPropagation()
                                                             setAssignCampaign(c.campaign_name)
@@ -325,23 +327,23 @@ export default function Training() {
                                             </div>
                                             <Progress value={pct} className="mb-2" />
                                             <div className="flex justify-between text-xs text-muted-foreground">
-                                                <span>{pct}% completato</span>
+                                                <span>{t("training.percentComplete", { percent: pct })}</span>
                                                 <span>{c.completed}/{c.total}</span>
                                             </div>
                                             {c.due_date && (
                                                 <p className="text-xs text-muted-foreground mt-1">
-                                                    Scadenza: {format(new Date(c.due_date), "dd/MM/yyyy")}
+                                                    {t("training.dueDate", { date: format(new Date(c.due_date), "dd/MM/yyyy") })}
                                                 </p>
                                             )}
                                             <div className="flex gap-2 mt-2">
                                                 {c.assigned > 0 && (
                                                     <Badge variant="secondary" className="text-xs">
-                                                        {c.assigned} assegnati
+                                                        {t("training.assignedBadge", { count: c.assigned })}
                                                     </Badge>
                                                 )}
                                                 {c.overdue > 0 && (
                                                     <Badge variant="destructive" className="text-xs">
-                                                        {c.overdue} scaduti
+                                                        {t("training.overdueBadge", { count: c.overdue })}
                                                     </Badge>
                                                 )}
                                             </div>
@@ -352,7 +354,7 @@ export default function Training() {
                         </div>
                     ) : (
                         <p className="text-muted-foreground text-sm">
-                            Nessuna campagna formativa. Crea la prima campagna per iniziare.
+                            {t("training.noCampaigns")}
                         </p>
                     )}
                 </CardContent>
@@ -364,10 +366,10 @@ export default function Training() {
                     <div className="flex justify-between items-center">
                         <CardTitle className="flex items-center gap-2">
                             <UserCheck className="h-5 w-5" />
-                            Registri Formazione
+                            {t("training.recordsTitle")}
                             {(campaignFilter || statusFilter) && (
                                 <Badge variant="outline" className="ml-2">
-                                    Filtrato
+                                    {t("training.filtered")}
                                 </Badge>
                             )}
                         </CardTitle>
@@ -378,7 +380,7 @@ export default function Training() {
                                 size="sm"
                                 onClick={() => setStatusFilter(null)}
                             >
-                                Tutti
+                                {t("training.filterAll")}
                             </Button>
                             {(["Assigned", "Completed", "Overdue"] as TrainingStatus[]).map((s) => (
                                 <Button
@@ -387,7 +389,7 @@ export default function Training() {
                                     size="sm"
                                     onClick={() => setStatusFilter(statusFilter === s ? null : s)}
                                 >
-                                    {statusConfig[s].label}
+                                    {t(statusConfig[s].label)}
                                 </Button>
                             ))}
                             {campaignFilter && (
@@ -396,7 +398,7 @@ export default function Training() {
                                     size="sm"
                                     onClick={() => setCampaignFilter(null)}
                                 >
-                                    Rimuovi filtro campagna
+                                    {t("training.removeCampaignFilter")}
                                 </Button>
                             )}
                         </div>
@@ -406,13 +408,13 @@ export default function Training() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Persona</TableHead>
-                                <TableHead>Reparto</TableHead>
-                                <TableHead>Campagna</TableHead>
-                                <TableHead>Stato</TableHead>
-                                <TableHead>Scadenza</TableHead>
-                                <TableHead>Completato il</TableHead>
-                                <TableHead className="text-right">Azioni</TableHead>
+                                <TableHead>{t("training.table.person")}</TableHead>
+                                <TableHead>{t("training.table.department")}</TableHead>
+                                <TableHead>{t("training.table.campaign")}</TableHead>
+                                <TableHead>{t("training.table.status")}</TableHead>
+                                <TableHead>{t("training.table.dueDate")}</TableHead>
+                                <TableHead>{t("training.table.completedAt")}</TableHead>
+                                <TableHead className="text-right">{t("training.table.actions")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -431,7 +433,7 @@ export default function Training() {
                                         <TableCell>{r.campaign_name}</TableCell>
                                         <TableCell>
                                             <Badge variant={statusConfig[r.status as TrainingStatus]?.variant || "secondary"}>
-                                                {statusConfig[r.status as TrainingStatus]?.label || r.status}
+                                                {t(statusConfig[r.status as TrainingStatus]?.label || r.status)}
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
@@ -472,7 +474,7 @@ export default function Training() {
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                                        Nessun record di formazione trovato
+                                        {t("training.noRecords")}
                                     </TableCell>
                                 </TableRow>
                             )}
@@ -508,22 +510,21 @@ export default function Training() {
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Conferma Eliminazione Campagna</DialogTitle>
+                        <DialogTitle>{t("training.deleteCampaign.title")}</DialogTitle>
                         <DialogDescription>
-                            Sei sicuro di voler eliminare la campagna "{campaignToDelete}"?
-                            Tutti i record di formazione associati verranno eliminati.
+                            {t("training.deleteCampaign.message", { name: campaignToDelete })}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setCampaignToDelete(null)}>
-                            Annulla
+                            {t("common.actions.cancel")}
                         </Button>
                         <Button
                             variant="destructive"
                             onClick={() => campaignToDelete && deleteCampaignMutation.mutate(campaignToDelete)}
                             disabled={deleteCampaignMutation.isPending}
                         >
-                            Elimina
+                            {t("common.actions.delete")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -536,21 +537,21 @@ export default function Training() {
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Conferma Eliminazione</DialogTitle>
+                        <DialogTitle>{t("training.deleteRecord.title")}</DialogTitle>
                         <DialogDescription>
-                            Sei sicuro di voler eliminare questo record di formazione?
+                            {t("training.deleteRecord.message")}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setRecordToDelete(null)}>
-                            Annulla
+                            {t("common.actions.cancel")}
                         </Button>
                         <Button
                             variant="destructive"
                             onClick={() => recordToDelete && deleteRecordMutation.mutate(recordToDelete)}
                             disabled={deleteRecordMutation.isPending}
                         >
-                            Elimina
+                            {t("common.actions.delete")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

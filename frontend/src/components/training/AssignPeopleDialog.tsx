@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { Person, TrainingRecordWithPerson } from "@/types"
@@ -31,6 +32,7 @@ export default function AssignPeopleDialog({
     onSubmit,
     isLoading,
 }: AssignPeopleDialogProps) {
+    const { t } = useTranslation()
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
 
     // Fetch active people
@@ -59,7 +61,7 @@ export default function AssignPeopleDialog({
     const departments = useMemo(() => {
         const deptMap = new Map<string, Person[]>()
         for (const p of availablePeople) {
-            const dept = p.department || "Senza reparto"
+            const dept = p.department || t("assignPeopleDialog.noDepartment")
             if (!deptMap.has(dept)) deptMap.set(dept, [])
             deptMap.get(dept)!.push(p)
         }
@@ -109,22 +111,22 @@ export default function AssignPeopleDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[500px] max-h-[80vh] flex flex-col">
                 <DialogHeader>
-                    <DialogTitle>Aggiungi Persone — {campaignName}</DialogTitle>
+                    <DialogTitle>{t("assignPeopleDialog.title", { name: campaignName })}</DialogTitle>
                 </DialogHeader>
 
                 {availablePeople.length === 0 ? (
                     <p className="text-sm text-muted-foreground py-4">
-                        Tutte le persone attive sono gia' assegnate a questa campagna.
+                        {t("assignPeopleDialog.allAssigned")}
                     </p>
                 ) : (
                     <div className="space-y-3 flex-1 overflow-hidden flex flex-col">
                         <div className="flex items-center justify-between">
                             <Label className="flex items-center gap-2">
                                 <Users className="h-4 w-4" />
-                                Persone disponibili
+                                {t("assignPeopleDialog.availablePeople")}
                             </Label>
                             <Badge variant="secondary">
-                                {selectedIds.size} / {availablePeople.length} selezionati
+                                {t("assignPeopleDialog.selectedCount", { selected: selectedIds.size, total: availablePeople.length })}
                             </Badge>
                         </div>
 
@@ -136,7 +138,7 @@ export default function AssignPeopleDialog({
                                 onChange={toggleAll}
                                 className="h-4 w-4 rounded border-gray-300 accent-primary"
                             />
-                            <span className="text-sm font-medium">Seleziona tutti</span>
+                            <span className="text-sm font-medium">{t("assignPeopleDialog.selectAll")}</span>
                         </label>
 
                         {/* Department groups */}
@@ -193,7 +195,7 @@ export default function AssignPeopleDialog({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        Annulla
+                        {t("common.actions.cancel")}
                     </Button>
                     <Button
                         onClick={() => onSubmit(Array.from(selectedIds))}
@@ -202,7 +204,7 @@ export default function AssignPeopleDialog({
                         {isLoading && (
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         )}
-                        Aggiungi ({selectedIds.size})
+                        {t("assignPeopleDialog.addCount", { count: selectedIds.size })}
                     </Button>
                 </DialogFooter>
             </DialogContent>

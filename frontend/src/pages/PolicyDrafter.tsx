@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,7 +22,7 @@ import {
     CheckCircle2,
 } from 'lucide-react';
 import { PageHelp } from '@/components/help/PageHelp';
-import { pageHelp } from '@/data/helpContent';
+import { getPageHelp } from '@/data/helpContent';
 
 // ── Types ───────────────────────────────────────────────────────────
 
@@ -53,9 +54,9 @@ interface AIStatus {
 // ── Placeholder labels ──────────────────────────────────────────────
 
 const PLACEHOLDER_LABELS: Record<string, { label: string; placeholder: string }> = {
-    org_name: { label: "Nome Organizzazione", placeholder: "es. Acme S.r.l." },
-    scope: { label: "Ambito ISMS", placeholder: "es. tutti i sistemi IT e i dati dei clienti" },
-    industry: { label: "Settore (opzionale)", placeholder: "es. Servizi IT, Manifattura, Consulenza" },
+    org_name: { label: "policyDrafter.placeholders.orgName.label", placeholder: "policyDrafter.placeholders.orgName.placeholder" },
+    scope: { label: "policyDrafter.placeholders.scope.label", placeholder: "policyDrafter.placeholders.scope.placeholder" },
+    industry: { label: "policyDrafter.placeholders.industry.label", placeholder: "policyDrafter.placeholders.industry.placeholder" },
 };
 
 // ── Simple Markdown renderer ────────────────────────────────────────
@@ -178,6 +179,7 @@ function renderMarkdown(text: string) {
 // ── Main Component ──────────────────────────────────────────────────
 
 export default function PolicyDrafter() {
+    const { t } = useTranslation();
     const queryClient = useQueryClient();
     const [selectedTemplate, setSelectedTemplate] = useState<TemplateSummary | null>(null);
     const [context, setContext] = useState<Record<string, string>>({});
@@ -211,13 +213,13 @@ export default function PolicyDrafter() {
         onSuccess: (data) => {
             setGeneratedPolicy(data);
             if (data.ai_enhanced) {
-                toast.success('Policy generata con AI');
+                toast.success(t('policyDrafter.toast.generatedWithAI'));
             } else {
-                toast.success('Policy generata dal template');
+                toast.success(t('policyDrafter.toast.generatedFromTemplate'));
             }
         },
         onError: () => {
-            toast.error('Errore nella generazione della policy');
+            toast.error(t('policyDrafter.toast.generationError'));
         },
     });
 
@@ -238,11 +240,11 @@ export default function PolicyDrafter() {
             return res.data;
         },
         onSuccess: () => {
-            toast.success('Documento salvato in stato DRAFT');
+            toast.success(t('policyDrafter.toast.documentSaved'));
             queryClient.invalidateQueries({ queryKey: ['documents'] });
         },
         onError: () => {
-            toast.error('Errore nel salvataggio del documento');
+            toast.error(t('policyDrafter.toast.saveError'));
         },
     });
 
@@ -258,7 +260,7 @@ export default function PolicyDrafter() {
     const handleCopy = () => {
         if (!generatedPolicy) return;
         navigator.clipboard.writeText(generatedPolicy.content);
-        toast.success('Contenuto copiato negli appunti');
+        toast.success(t('policyDrafter.toast.copiedToClipboard'));
     };
 
     const handleBack = () => {
@@ -274,12 +276,12 @@ export default function PolicyDrafter() {
                 <div className="flex items-center justify-between">
                     <Button variant="ghost" size="sm" onClick={handleBack} className="gap-2">
                         <ArrowLeft className="h-4 w-4" />
-                        Nuovo documento
+                        {t('policyDrafter.actions.newDocument')}
                     </Button>
                     <div className="flex items-center gap-2">
                         <Button variant="outline" size="sm" onClick={handleCopy} className="gap-2">
                             <Copy className="h-4 w-4" />
-                            Copia
+                            {t('policyDrafter.actions.copy')}
                         </Button>
                         <Button
                             size="sm"
@@ -292,7 +294,7 @@ export default function PolicyDrafter() {
                             ) : (
                                 <Save className="h-4 w-4" />
                             )}
-                            Salva come Documento
+                            {t('policyDrafter.actions.saveAsDocument')}
                         </Button>
                     </div>
                 </div>
@@ -335,7 +337,7 @@ export default function PolicyDrafter() {
             <div className="space-y-6">
                 <Button variant="ghost" size="sm" onClick={() => setSelectedTemplate(null)} className="gap-2">
                     <ArrowLeft className="h-4 w-4" />
-                    Torna ai template
+                    {t('policyDrafter.actions.backToTemplates')}
                 </Button>
 
                 <div>
@@ -349,16 +351,16 @@ export default function PolicyDrafter() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-base">Personalizza il documento</CardTitle>
+                        <CardTitle className="text-base">{t('policyDrafter.configure.title')}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {allPlaceholders.map((key) => {
                             const meta = PLACEHOLDER_LABELS[key] ?? { label: key, placeholder: '' };
                             return (
                                 <div key={key} className="space-y-1.5">
-                                    <Label>{meta.label}</Label>
+                                    <Label>{t(meta.label)}</Label>
                                     <Input
-                                        placeholder={meta.placeholder}
+                                        placeholder={t(meta.placeholder)}
                                         value={context[key] ?? ''}
                                         onChange={(e) =>
                                             setContext((prev) => ({ ...prev, [key]: e.target.value }))
@@ -373,7 +375,7 @@ export default function PolicyDrafter() {
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Sparkles className="h-4 w-4 text-purple-500" />
-                                    <span className="font-medium text-sm">Potenziamento AI</span>
+                                    <span className="font-medium text-sm">{t('policyDrafter.ai.enhancement')}</span>
                                 </div>
                                 <Button
                                     variant={useAI ? 'default' : 'outline'}
@@ -385,25 +387,22 @@ export default function PolicyDrafter() {
                                     {useAI ? (
                                         <>
                                             <CheckCircle2 className="h-3.5 w-3.5" />
-                                            Attivo
+                                            {t('policyDrafter.ai.active')}
                                         </>
                                     ) : (
-                                        'Attiva'
+                                        t('policyDrafter.ai.activate')
                                     )}
                                 </Button>
                             </div>
                             {aiStatus?.ai_available ? (
                                 <p className="text-xs text-muted-foreground">
-                                    OpenAI ({aiStatus.model}) personalizzera' e arricchira' il contenuto
-                                    del template in base al contesto della tua organizzazione.
+                                    {t('policyDrafter.ai.description', { model: aiStatus.model })}
                                 </p>
                             ) : (
                                 <div className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400">
                                     <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                                     <span>
-                                        API OpenAI non configurata. Aggiungi <code className="bg-muted px-1 rounded">OPENAI_API_KEY</code> al
-                                        file <code className="bg-muted px-1 rounded">.env</code> per abilitare il potenziamento AI.
-                                        Il template smart funziona comunque.
+                                        {t('policyDrafter.ai.notConfigured')}
                                     </span>
                                 </div>
                             )}
@@ -422,7 +421,7 @@ export default function PolicyDrafter() {
                     ) : (
                         <Wand2 className="h-4 w-4" />
                     )}
-                    {generateMutation.isPending ? 'Generazione in corso...' : 'Genera Documento'}
+                    {generateMutation.isPending ? t('policyDrafter.actions.generating') : t('policyDrafter.actions.generateDocument')}
                 </Button>
             </div>
         );
@@ -438,7 +437,7 @@ export default function PolicyDrafter() {
                         AI Policy Drafter
                     </h1>
                     <p className="text-muted-foreground mt-1">
-                        Genera bozze di policy e procedure ISO 27001 in pochi click
+                        {t('policyDrafter.subtitle')}
                     </p>
                 </div>
                 {aiStatus && (
@@ -449,20 +448,20 @@ export default function PolicyDrafter() {
                         {aiStatus.ai_available ? (
                             <>
                                 <Sparkles className="h-3 w-3" />
-                                AI Attiva ({aiStatus.model})
+                                {t('policyDrafter.status.aiActive', { model: aiStatus.model })}
                             </>
                         ) : (
                             <>
                                 <Cpu className="h-3 w-3" />
-                                Solo Template Smart
+                                {t('policyDrafter.status.smartTemplateOnly')}
                             </>
                         )}
                     </Badge>
                 )}
             </div>
 
-            {pageHelp['policy-drafter'] && (
-                <PageHelp pageKey="policy-drafter" content={pageHelp['policy-drafter']} />
+            {getPageHelp()['policy-drafter'] && (
+                <PageHelp pageKey="policy-drafter" content={getPageHelp()['policy-drafter']} />
             )}
 
             {/* Template cards */}
@@ -512,12 +511,10 @@ export default function PolicyDrafter() {
                         <FileText className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
                         <div className="text-sm text-muted-foreground space-y-1">
                             <p>
-                                <strong>Come funziona:</strong> Seleziona un template, inserisci i dati
-                                della tua organizzazione, e genera una bozza pronta per la revisione.
+                                <strong>{t('policyDrafter.info.howItWorksTitle')}</strong> {t('policyDrafter.info.howItWorksDescription')}
                             </p>
                             <p>
-                                I documenti generati vengono salvati in stato <strong>DRAFT</strong> nella
-                                sezione Documenti, pronti per il workflow di approvazione.
+                                {t('policyDrafter.info.documentsNote')}
                             </p>
                         </div>
                     </div>

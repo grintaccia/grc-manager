@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { Person, TrainingStats } from "@/types"
@@ -12,9 +13,10 @@ import { ShieldAlert, GraduationCap, Mail, Plus, PenSquare, Trash2 } from "lucid
 import { PersonDialog } from "@/components/people/PersonDialog"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 
 export default function People() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [search, setSearch] = useState("")
     const [dialogOpen, setDialogOpen] = useState(false)
@@ -46,10 +48,10 @@ export default function People() {
             await queryClient.invalidateQueries({ queryKey: ["people"] })
             await queryClient.invalidateQueries({ queryKey: ["training-stats"] })
             setDialogOpen(false)
-            toast.success("Person created successfully")
+            toast.success(t("people.toast.created"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to create person")
+            toast.error(error.response?.data?.detail || t("people.toast.createError"))
         }
     })
 
@@ -62,10 +64,10 @@ export default function People() {
             await queryClient.invalidateQueries({ queryKey: ["people"] })
             await queryClient.invalidateQueries({ queryKey: ["training-stats"] })
             setDialogOpen(false)
-            toast.success("Person updated successfully")
+            toast.success(t("people.toast.updated"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to update person")
+            toast.error(error.response?.data?.detail || t("people.toast.updateError"))
         }
     })
 
@@ -77,10 +79,10 @@ export default function People() {
             await queryClient.invalidateQueries({ queryKey: ["people"] })
             await queryClient.invalidateQueries({ queryKey: ["training-stats"] })
             setPersonToDelete(null)
-            toast.success("Person deleted successfully")
+            toast.success(t("people.toast.deleted"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to delete person")
+            toast.error(error.response?.data?.detail || t("people.toast.deleteError"))
             setPersonToDelete(null)
         }
     })
@@ -125,40 +127,40 @@ export default function People() {
         p.department?.toLowerCase().includes(search.toLowerCase())
     )
 
-    if (isLoadingPeople) return <div className="p-8">Loading directory...</div>
+    if (isLoadingPeople) return <div className="p-8">{t("people.loading")}</div>
 
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h2 className="text-3xl font-bold tracking-tight">People & Training</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t("people.title")}</h2>
                 <Button onClick={openCreateDialog}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Add Person
+                    {t("people.addPerson")}
                 </Button>
             </div>
 
-            <PageHelp content={pageHelp.people} pageKey="people" />
+            <PageHelp content={getPageHelp().people} pageKey="people" />
 
             {/* Training Stats */}
             <div className="grid gap-4 md:grid-cols-2">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">People</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("people.stats.staff")}</CardTitle>
                         <GraduationCap className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{stats?.total_people || 0}</div>
-                        <p className="text-xs text-muted-foreground">Active personnel</p>
+                        <p className="text-xs text-muted-foreground">{t("people.stats.activeStaff")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Security Awareness</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("people.stats.securityAwareness")}</CardTitle>
                         <GraduationCap className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{stats?.security_awareness_completion?.toFixed(1) || "0.0"}%</div>
-                        <p className="text-xs text-muted-foreground">Training completion</p>
+                        <p className="text-xs text-muted-foreground">{t("people.stats.trainingCompletion")}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -166,10 +168,10 @@ export default function People() {
             <Card>
                 <CardHeader>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <CardTitle>Personnel Directory</CardTitle>
+                        <CardTitle>{t("people.registry")}</CardTitle>
                         <div className="w-full md:w-72">
                             <Input
-                                placeholder="Search name, email, department..."
+                                placeholder={t("people.searchPlaceholder")}
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                             />
@@ -180,11 +182,11 @@ export default function People() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Name / Email</TableHead>
-                                <TableHead>Department</TableHead>
-                                <TableHead>Job Title</TableHead>
-                                <TableHead>Privileged</TableHead>
-                                <TableHead>Status</TableHead>
+                                <TableHead>{t("people.table.nameEmail")}</TableHead>
+                                <TableHead>{t("people.table.department")}</TableHead>
+                                <TableHead>{t("people.table.role")}</TableHead>
+                                <TableHead>{t("people.table.privileged")}</TableHead>
+                                <TableHead>{t("people.table.status")}</TableHead>
                                 <TableHead className="w-[70px]"></TableHead>
                             </TableRow>
                         </TableHeader>
@@ -201,16 +203,16 @@ export default function People() {
                                     <TableCell className="text-sm">{person.job_title || "-"}</TableCell>
                                     <TableCell>
                                         {person.is_privileged ? (
-                                            <Badge variant="outline" className="text-orange-600 bg-orange-50 border-orange-200 flex items-center gap-1 w-fit">
-                                                <ShieldAlert className="h-3 w-3" /> Yes
+                                            <Badge variant="outline" className="text-orange-600 bg-orange-50 dark:bg-orange-500/10 border-orange-200 dark:border-orange-800 flex items-center gap-1 w-fit">
+                                                <ShieldAlert className="h-3 w-3" /> {t("people.yes")}
                                             </Badge>
                                         ) : (
-                                            <Badge variant="outline" className="text-muted-foreground">No</Badge>
+                                            <Badge variant="outline" className="text-muted-foreground">{t("people.no")}</Badge>
                                         )}
                                     </TableCell>
                                     <TableCell>
                                         <Badge variant={person.status === 'active' ? 'default' : 'secondary'} className="capitalize">
-                                            {person.status}
+                                            {t('common.status.' + (person.status === 'active' ? 'active' : 'inactive'))}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>
@@ -230,7 +232,7 @@ export default function People() {
                             {(filteredPeople?.length === 0) && (
                                 <TableRow>
                                     <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
-                                        No personnel found.
+                                        {t("people.noResults")}
                                     </TableCell>
                                 </TableRow>
                             )}
@@ -253,17 +255,17 @@ export default function People() {
                 <Dialog open={personToDelete !== null} onOpenChange={(open: boolean) => !open && cancelDelete()}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Delete Person</DialogTitle>
+                            <DialogTitle>{t("people.deleteDialog.title")}</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete this person? All associated training records will also be removed. This action cannot be undone.
+                                {t("people.deleteDialog.message")}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <Button variant="outline" onClick={cancelDelete}>
-                                Cancel
+                                {t("common.actions.cancel")}
                             </Button>
                             <Button variant="destructive" onClick={confirmDelete} disabled={deleteMutation.isPending}>
-                                {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                                {deleteMutation.isPending ? t("common.states.deleting") : t("common.actions.delete")}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

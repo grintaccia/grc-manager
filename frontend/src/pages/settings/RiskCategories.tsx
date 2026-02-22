@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import { api } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -23,11 +24,12 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 
 const categorySchema = z.object({
-    name: z.string().min(1, "Name is required"),
+    name: z.string().min(1, "Il nome è obbligatorio"),
     description: z.string().optional(),
 })
 
 export default function RiskCategorySettings() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [dialogOpen, setDialogOpen] = useState(false)
     const [selectedCategory, setSelectedCategory] = useState<RiskCategory | null>(null)
@@ -57,10 +59,10 @@ export default function RiskCategorySettings() {
             queryClient.invalidateQueries({ queryKey: ["risk-categories"] })
             setDialogOpen(false)
             form.reset()
-            toast.success("Risk category created")
+            toast.success(t("settingsRiskCategories.createSuccess"))
         },
         onError: () => {
-            toast.error("Failed to create risk category")
+            toast.error(t("settingsRiskCategories.createError"))
         }
     })
 
@@ -73,10 +75,10 @@ export default function RiskCategorySettings() {
             setDialogOpen(false)
             setSelectedCategory(null)
             form.reset()
-            toast.success("Risk category updated")
+            toast.success(t("settingsRiskCategories.updateSuccess"))
         },
         onError: () => {
-            toast.error("Failed to update risk category")
+            toast.error(t("settingsRiskCategories.updateError"))
         }
     })
 
@@ -87,10 +89,10 @@ export default function RiskCategorySettings() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["risk-categories"] })
             setCategoryToDelete(null)
-            toast.success("Risk category deleted")
+            toast.success(t("settingsRiskCategories.deleteSuccess"))
         },
         onError: () => {
-            toast.error("Failed to delete risk category")
+            toast.error(t("settingsRiskCategories.deleteError"))
         }
     })
 
@@ -124,32 +126,32 @@ export default function RiskCategorySettings() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-3xl font-bold tracking-tight">Risk Categories</h2>
+                    <h2 className="text-3xl font-bold tracking-tight">{t("settingsRiskCategories.title")}</h2>
                     <p className="text-muted-foreground mt-1">
-                        Manage the categories used to classify risks.
+                        {t("settingsRiskCategories.subtitle")}
                     </p>
                 </div>
                 <Button onClick={openCreateDialog}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Add Category
+                    {t("settingsRiskCategories.addCategory")}
                 </Button>
             </div>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Categories</CardTitle>
+                    <CardTitle>{t("settingsRiskCategories.categories")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Description</TableHead>
-                                <TableHead className="w-[100px]">Actions</TableHead>
+                                <TableHead>{t("settingsRiskCategories.name")}</TableHead>
+                                <TableHead>{t("settingsRiskCategories.description")}</TableHead>
+                                <TableHead className="w-[100px]">{t("settingsRiskCategories.actions")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {isLoading && <TableRow><TableCell colSpan={3}>Loading...</TableCell></TableRow>}
+                            {isLoading && <TableRow><TableCell colSpan={3}>{t("settingsRiskCategories.loading")}</TableCell></TableRow>}
                             {categories?.map((category) => (
                                 <TableRow key={category.id}>
                                     <TableCell className="font-medium">{category.name}</TableCell>
@@ -174,7 +176,7 @@ export default function RiskCategorySettings() {
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>{selectedCategory ? "Edit Category" : "Add Category"}</DialogTitle>
+                        <DialogTitle>{selectedCategory ? t("settingsRiskCategories.editCategory") : t("settingsRiskCategories.addCategory")}</DialogTitle>
                     </DialogHeader>
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -183,7 +185,7 @@ export default function RiskCategorySettings() {
                                 name="name"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Name</FormLabel>
+                                        <FormLabel>{t("settingsRiskCategories.name")}</FormLabel>
                                         <FormControl>
                                             <Input {...field} />
                                         </FormControl>
@@ -196,7 +198,7 @@ export default function RiskCategorySettings() {
                                 name="description"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Description</FormLabel>
+                                        <FormLabel>{t("settingsRiskCategories.description")}</FormLabel>
                                         <FormControl>
                                             <Input {...field} />
                                         </FormControl>
@@ -206,7 +208,7 @@ export default function RiskCategorySettings() {
                             />
                             <DialogFooter>
                                 <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-                                    {selectedCategory ? "Save Changes" : "Create Category"}
+                                    {selectedCategory ? t("settingsRiskCategories.saveChanges") : t("settingsRiskCategories.createCategory")}
                                 </Button>
                             </DialogFooter>
                         </form>
@@ -217,15 +219,15 @@ export default function RiskCategorySettings() {
             <Dialog open={categoryToDelete !== null} onOpenChange={(open) => !open && setCategoryToDelete(null)}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Delete Category</DialogTitle>
+                        <DialogTitle>{t("settingsRiskCategories.deleteCategory")}</DialogTitle>
                         <DialogDescription>
-                            Are you sure you want to delete this category? This operation will fail if the category is assigned to any risks.
+                            {t("settingsRiskCategories.deleteConfirmation")}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setCategoryToDelete(null)}>Cancel</Button>
+                        <Button variant="outline" onClick={() => setCategoryToDelete(null)}>{t("settingsRiskCategories.cancel")}</Button>
                         <Button variant="destructive" onClick={() => categoryToDelete && deleteMutation.mutate(categoryToDelete)} disabled={deleteMutation.isPending}>
-                            Delete
+                            {t("settingsRiskCategories.delete")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

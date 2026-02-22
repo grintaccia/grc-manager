@@ -221,7 +221,23 @@ class EvidenceBase(BaseModel):
     title: str
     control_id: str
     url: Optional[str] = None
+    notes: Optional[str] = None
     is_automated: bool = False
+    valid_until: Optional[datetime] = None
+
+class EvidenceCreate(BaseModel):
+    """Create evidence without file upload (link / note)."""
+    title: str
+    control_id: str
+    url: Optional[str] = None
+    notes: Optional[str] = None
+    valid_until: Optional[datetime] = None
+
+class EvidenceUpdate(BaseModel):
+    """Partial update for existing evidence."""
+    title: Optional[str] = None
+    url: Optional[str] = None
+    notes: Optional[str] = None
     valid_until: Optional[datetime] = None
 
 class EvidenceSchema(EvidenceBase):
@@ -909,3 +925,48 @@ class SecuritySettingsUpdate(BaseModel):
 class PublicSettings(BaseModel):
     """Non-authenticated settings (used by Login page)."""
     google_client_id: Optional[str] = None
+
+
+# ── Certification Guide ──────────────────────────────────────────────
+
+class RequirementStatusOut(BaseModel):
+    id: str
+    title: str
+    iso_clause: str
+    is_mandatory: bool
+    check_type: str
+    status: str          # NOT_STARTED | IN_PROGRESS | SATISFIED
+    detail: str
+    help_text: str
+    drafter_template_id: Optional[str] = None
+    link: str
+
+class NextStepOut(BaseModel):
+    priority: int
+    title: str
+    detail: str
+    link: str
+    module: str
+    drafter_template_id: Optional[str] = None
+
+class CurrentPhaseOut(BaseModel):
+    phase_order: Optional[int] = None
+    title: Optional[str] = None
+    progress: Optional[int] = 0
+    detail: Optional[str] = ""
+    status: Optional[str] = None
+
+class CertificationOverview(BaseModel):
+    overall_progress: int
+    completed_phases: int
+    total_phases: int
+    mandatory_satisfied: int
+    mandatory_total: int
+    recommended_satisfied: int
+    recommended_total: int
+
+class CertificationStatusOut(BaseModel):
+    current_phase: CurrentPhaseOut
+    next_steps: List[NextStepOut]
+    overview: CertificationOverview
+    milestones: List[dict]   # reuse enriched milestone dicts from timeline

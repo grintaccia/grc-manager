@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from "react"
+import { useTranslation } from "react-i18next"
 import { useQuery, useMutation } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { CsvImportResult, CsvColumnSpec } from "@/types"
@@ -30,18 +31,19 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 
 const ENTITY_TYPES = [
-    { key: "assets", label: "Assets", icon: Package, color: "text-blue-600" },
-    { key: "people", label: "People", icon: Users, color: "text-green-600" },
-    { key: "vendors", label: "Vendors", icon: Briefcase, color: "text-purple-600" },
-    { key: "risks", label: "Risks", icon: AlertOctagon, color: "text-red-600" },
+    { key: "assets", label: "csvImport.entityAssets", icon: Package, color: "text-blue-600" },
+    { key: "people", label: "csvImport.entityPeople", icon: Users, color: "text-green-600" },
+    { key: "vendors", label: "csvImport.entityVendors", icon: Briefcase, color: "text-purple-600" },
+    { key: "risks", label: "csvImport.entityRisks", icon: AlertOctagon, color: "text-red-600" },
 ] as const
 
 type EntityType = (typeof ENTITY_TYPES)[number]["key"]
 
 export default function CsvImport() {
+    const { t } = useTranslation()
     const [selectedType, setSelectedType] = useState<EntityType>("assets")
     const [file, setFile] = useState<File | null>(null)
     const [preview, setPreview] = useState<string[][] | null>(null)
@@ -76,17 +78,17 @@ export default function CsvImport() {
         onSuccess: (data) => {
             setResult(data)
             if (data.created > 0 && data.error_count === 0) {
-                toast.success(`Successfully imported ${data.created} ${selectedType}`)
+                toast.success(t("csvImport.importSuccess", { count: data.created, type: selectedType }))
             } else if (data.created > 0) {
                 toast.warning(
-                    `Imported ${data.created} ${selectedType}, but ${data.error_count} row(s) had errors`
+                    t("csvImport.importPartial", { count: data.created, type: selectedType, errors: data.error_count })
                 )
             } else {
-                toast.error(`No rows imported. ${data.error_count} error(s) found.`)
+                toast.error(t("csvImport.importFailed", { errors: data.error_count }))
             }
         },
         onError: (err: any) => {
-            const detail = err?.response?.data?.detail || "Import failed"
+            const detail = err?.response?.data?.detail || t("csvImport.importError")
             toast.error(detail)
         },
     })
@@ -151,7 +153,7 @@ export default function CsvImport() {
         if (f && (f.name.endsWith(".csv") || f.type === "text/csv")) {
             handleFile(f)
         } else {
-            toast.error("Please drop a .csv file")
+            toast.error(t("csvImport.dragCsvFile"))
         }
     }
 
@@ -191,15 +193,15 @@ export default function CsvImport() {
 
     return (
         <div className="space-y-6">
-            {/* Header */}
+            {/* Intestazione */}
             <div>
-                <h1 className="text-2xl font-bold">CSV Import</h1>
+                <h1 className="text-2xl font-bold">{t("csvImport.title")}</h1>
                 <p className="text-muted-foreground">
-                    Bulk import data from CSV files. Download a template, fill it in, and upload.
+                    {t("csvImport.subtitle")}
                 </p>
             </div>
 
-            <PageHelp content={pageHelp.import} pageKey="import" />
+            <PageHelp content={getPageHelp().import} pageKey="import" />
 
             {/* Entity Type Selector */}
             <div className="flex gap-3">
@@ -222,7 +224,7 @@ export default function CsvImport() {
                             `}
                         >
                             <Icon className="w-4 h-4" />
-                            {et.label}
+                            {t(et.label)}
                         </button>
                     )
                 })}
@@ -237,13 +239,13 @@ export default function CsvImport() {
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base flex items-center gap-2">
                                     <Info className="w-4 h-4" />
-                                    Column Reference
+                                    {t("csvImport.columnReference")}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-3">
                                 <div>
                                     <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
-                                        Required
+                                        {t("csvImport.required")}
                                     </div>
                                     {currentSpec.required_columns.map((col) => (
                                         <div key={col} className="flex items-start gap-2 py-1">
@@ -261,7 +263,7 @@ export default function CsvImport() {
                                 </div>
                                 <div>
                                     <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
-                                        Optional
+                                        {t("csvImport.optional")}
                                     </div>
                                     {currentSpec.optional_columns.map((col) => (
                                         <div key={col} className="flex items-start gap-2 py-1">
@@ -284,7 +286,7 @@ export default function CsvImport() {
                                     onClick={handleDownloadTemplate}
                                 >
                                     <Download className="w-4 h-4 mr-2" />
-                                    Download Template
+                                    {t("csvImport.downloadTemplate")}
                                 </Button>
                             </CardContent>
                         </Card>
@@ -340,10 +342,10 @@ export default function CsvImport() {
                                     <div>
                                         <Upload className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
                                         <p className="font-medium">
-                                            Drop a CSV file here, or click to browse
+                                            {t("csvImport.dropzoneText")}
                                         </p>
                                         <p className="text-sm text-muted-foreground mt-1">
-                                            Max 500 rows per import. UTF-8 or Latin-1 encoding.
+                                            {t("csvImport.dropzoneHint")}
                                         </p>
                                     </div>
                                 )}
@@ -356,7 +358,7 @@ export default function CsvImport() {
                         <Card>
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base">
-                                    Preview (first {preview.length} rows)
+                                    {t("csvImport.preview", { count: preview.length })}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
@@ -377,9 +379,9 @@ export default function CsvImport() {
                                                     {row.map((cell, ci) => (
                                                         <TableCell key={ci} className="text-xs py-1.5">
                                                             {cell || (
-                                                                <span className="text-muted-foreground italic">
-                                                                    empty
-                                                                </span>
+                                                         <span className="text-muted-foreground italic">
+                                                                    {t("csvImport.empty")}
+                                                                 </span>
                                                             )}
                                                         </TableCell>
                                                     ))}
@@ -405,11 +407,11 @@ export default function CsvImport() {
                             ) : (
                                 <Upload className="w-4 h-4 mr-2" />
                             )}
-                            Import {ENTITY_TYPES.find((e) => e.key === selectedType)?.label}
+                            {t("csvImport.importButton", { type: t(ENTITY_TYPES.find((e) => e.key === selectedType)?.label || "") })}
                         </Button>
                     )}
 
-                    {/* Results */}
+                    {/* Risultati */}
                     {result && (
                         <Card>
                             <CardHeader className="pb-3">
@@ -421,48 +423,48 @@ export default function CsvImport() {
                                     ) : (
                                         <XCircle className="w-5 h-5 text-red-600" />
                                     )}
-                                    Import Results
+                                    {t("csvImport.importResults")}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                {/* Stats */}
+                                {/* Statistiche */}
                                 <div className="grid grid-cols-4 gap-3">
                                     <div className="bg-muted rounded-lg p-3 text-center">
                                         <div className="text-2xl font-bold">{result.total_rows}</div>
-                                        <div className="text-xs text-muted-foreground">Total Rows</div>
+                                        <div className="text-xs text-muted-foreground">{t("csvImport.totalRows")}</div>
                                     </div>
                                     <div className="bg-green-50 dark:bg-green-950/30 rounded-lg p-3 text-center">
                                         <div className="text-2xl font-bold text-green-700 dark:text-green-400">
                                             {result.created}
                                         </div>
-                                        <div className="text-xs text-green-600 dark:text-green-500">Created</div>
+                                        <div className="text-xs text-green-600 dark:text-green-500">{t("csvImport.created")}</div>
                                     </div>
                                     <div className="bg-yellow-50 dark:bg-yellow-950/30 rounded-lg p-3 text-center">
                                         <div className="text-2xl font-bold text-yellow-700 dark:text-yellow-400">
                                             {result.skipped}
                                         </div>
-                                        <div className="text-xs text-yellow-600 dark:text-yellow-500">Skipped</div>
+                                        <div className="text-xs text-yellow-600 dark:text-yellow-500">{t("csvImport.skipped")}</div>
                                     </div>
                                     <div className="bg-red-50 dark:bg-red-950/30 rounded-lg p-3 text-center">
                                         <div className="text-2xl font-bold text-red-700 dark:text-red-400">
                                             {result.error_count}
                                         </div>
-                                        <div className="text-xs text-red-600 dark:text-red-500">Errors</div>
+                                        <div className="text-xs text-red-600 dark:text-red-500">{t("csvImport.errors")}</div>
                                     </div>
                                 </div>
 
-                                {/* Errors Table */}
+                                {/* Tabella Errori */}
                                 {result.errors.length > 0 && (
                                     <div>
                                         <div className="text-sm font-semibold mb-2 text-red-600">
-                                            Row Errors
+                                            {t("csvImport.errorsByRow")}
                                         </div>
                                         <div className="overflow-x-auto max-h-60 overflow-y-auto">
                                             <Table>
                                                 <TableHeader>
                                                     <TableRow>
-                                                        <TableHead className="w-16 text-xs">Row</TableHead>
-                                                        <TableHead className="text-xs">Error</TableHead>
+                                                         <TableHead className="w-16 text-xs">{t("csvImport.row")}</TableHead>
+                                                         <TableHead className="text-xs">{t("csvImport.error")}</TableHead>
                                                     </TableRow>
                                                 </TableHeader>
                                                 <TableBody>
@@ -482,9 +484,9 @@ export default function CsvImport() {
                                     </div>
                                 )}
 
-                                {/* Import Another */}
+                                {/* Importa un altro */}
                                 <Button variant="outline" onClick={clearFile} className="w-full">
-                                    Import Another File
+                                    {t("csvImport.importAnother")}
                                 </Button>
                             </CardContent>
                         </Card>

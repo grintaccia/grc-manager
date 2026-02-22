@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react"
 import { HelpCircle } from "lucide-react"
+import { useTranslation } from 'react-i18next'
 
 interface HelpTooltipProps {
     text: string;
@@ -7,6 +8,7 @@ interface HelpTooltipProps {
 }
 
 export function HelpTooltip({ text, className = "" }: HelpTooltipProps) {
+    const { t } = useTranslation()
     const [open, setOpen] = useState(false)
     const ref = useRef<HTMLDivElement>(null)
 
@@ -38,7 +40,7 @@ export function HelpTooltip({ text, className = "" }: HelpTooltipProps) {
                 type="button"
                 onClick={() => setOpen(!open)}
                 className="text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 rounded-full"
-                aria-label="Aiuto"
+                aria-label={t('help.button')}
             >
                 <HelpCircle className="h-4 w-4" />
             </button>

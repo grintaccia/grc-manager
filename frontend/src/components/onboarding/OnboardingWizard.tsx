@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { OnboardingData } from "@/types"
@@ -28,25 +29,25 @@ import {
 import { toast } from "sonner"
 
 const STEPS = [
-    { id: "welcome", title: "Welcome", icon: Rocket },
-    { id: "organization", title: "Organization", icon: Building2 },
-    { id: "scope", title: "ISMS Scope", icon: Target },
-    { id: "timeline", title: "Target Date", icon: CalendarDays },
-    { id: "summary", title: "Summary", icon: CheckCircle2 },
+    { id: "welcome", title: "onboarding.stepWelcome", icon: Rocket },
+    { id: "organization", title: "onboarding.stepOrganization", icon: Building2 },
+    { id: "scope", title: "onboarding.stepScope", icon: Target },
+    { id: "timeline", title: "onboarding.stepTimeline", icon: CalendarDays },
+    { id: "summary", title: "onboarding.stepSummary", icon: CheckCircle2 },
 ] as const
 
 const INDUSTRIES = [
-    "Technology / Software",
-    "Financial Services",
-    "Healthcare",
-    "Manufacturing",
-    "Professional Services / Consulting",
-    "Telecommunications",
-    "Retail / E-commerce",
-    "Energy / Utilities",
-    "Government / Public Sector",
-    "Education",
-    "Other",
+    "onboarding.industryTech",
+    "onboarding.industryFinance",
+    "onboarding.industryHealthcare",
+    "onboarding.industryManufacturing",
+    "onboarding.industryConsulting",
+    "onboarding.industryTelecom",
+    "onboarding.industryRetail",
+    "onboarding.industryEnergy",
+    "onboarding.industryGovernment",
+    "onboarding.industryEducation",
+    "onboarding.industryOther",
 ]
 
 const EMPLOYEE_COUNTS = [
@@ -64,6 +65,7 @@ interface OnboardingWizardProps {
 }
 
 export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardProps) {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [step, setStep] = useState(0)
     const [data, setData] = useState<OnboardingData>({
@@ -81,11 +83,11 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["onboarding-status"] })
-            toast.success("Onboarding completed! Welcome to your GRC platform.")
+            toast.success(t("onboarding.configComplete"))
             onComplete()
         },
         onError: () => {
-            toast.error("Failed to save onboarding data. Please try again.")
+            toast.error(t("onboarding.saveError"))
         },
     })
 
@@ -128,28 +130,27 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
                 <ShieldCheck className="w-10 h-10 text-primary" />
             </div>
             <div>
-                <h2 className="text-2xl font-bold">Welcome to GRC Manager</h2>
+                <h2 className="text-2xl font-bold">{t("onboarding.welcomeTitle")}</h2>
                 <p className="text-muted-foreground mt-2 max-w-md mx-auto">
-                    Your guided path to ISO 27001 certification. This quick setup
-                    will help us tailor the platform for your organization.
+                    {t("onboarding.welcomeSubtitle")}
                 </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-lg mx-auto text-left">
                 <div className="bg-secondary/50 rounded-lg p-4">
-                    <div className="font-semibold text-sm">Step 1</div>
-                    <div className="text-xs text-muted-foreground mt-1">Organization info</div>
+                    <div className="font-semibold text-sm">{t("onboarding.step1Label")}</div>
+                    <div className="text-xs text-muted-foreground mt-1">{t("onboarding.step1Description")}</div>
                 </div>
                 <div className="bg-secondary/50 rounded-lg p-4">
-                    <div className="font-semibold text-sm">Step 2</div>
-                    <div className="text-xs text-muted-foreground mt-1">ISMS scope definition</div>
+                    <div className="font-semibold text-sm">{t("onboarding.step2Label")}</div>
+                    <div className="text-xs text-muted-foreground mt-1">{t("onboarding.step2Description")}</div>
                 </div>
                 <div className="bg-secondary/50 rounded-lg p-4">
-                    <div className="font-semibold text-sm">Step 3</div>
-                    <div className="text-xs text-muted-foreground mt-1">Certification target</div>
+                    <div className="font-semibold text-sm">{t("onboarding.step3Label")}</div>
+                    <div className="text-xs text-muted-foreground mt-1">{t("onboarding.step3Description")}</div>
                 </div>
             </div>
             <p className="text-sm text-muted-foreground">
-                Takes about 2 minutes. You can update this information anytime.
+                {t("onboarding.estimatedTime")}
             </p>
         </div>
     )
@@ -157,46 +158,46 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
     const renderOrganization = () => (
         <div className="space-y-6 max-w-md mx-auto">
             <div className="text-center mb-4">
-                <h2 className="text-xl font-bold">Tell us about your organization</h2>
+                <h2 className="text-xl font-bold">{t("onboarding.orgTitle")}</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                    This information helps us configure the platform for your needs.
+                    {t("onboarding.orgSubtitle")}
                 </p>
             </div>
             <div className="space-y-2">
-                <Label htmlFor="org_name">Organization Name *</Label>
+                <Label htmlFor="org_name">{t("onboarding.orgNameLabel")}</Label>
                 <Input
                     id="org_name"
                     value={data.org_name || ""}
                     onChange={(e) => updateField("org_name", e.target.value)}
-                    placeholder="e.g. Acme Technologies Srl"
+                    placeholder={t("onboarding.orgNamePlaceholder")}
                 />
             </div>
             <div className="space-y-2">
-                <Label htmlFor="industry">Industry</Label>
+                <Label htmlFor="industry">{t("onboarding.industryLabel")}</Label>
                 <Select
                     value={data.industry || ""}
                     onValueChange={(v) => updateField("industry", v)}
                 >
                     <SelectTrigger>
-                        <SelectValue placeholder="Select your industry" />
+                        <SelectValue placeholder={t("onboarding.industryPlaceholder")} />
                     </SelectTrigger>
                     <SelectContent>
                         {INDUSTRIES.map((ind) => (
                             <SelectItem key={ind} value={ind}>
-                                {ind}
+                                {t(ind)}
                             </SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
             </div>
             <div className="space-y-2">
-                <Label htmlFor="employee_count">Number of Employees</Label>
+                <Label htmlFor="employee_count">{t("onboarding.employeeCountLabel")}</Label>
                 <Select
                     value={data.employee_count || ""}
                     onValueChange={(v) => updateField("employee_count", v)}
                 >
                     <SelectTrigger>
-                        <SelectValue placeholder="Select employee range" />
+                        <SelectValue placeholder={t("onboarding.employeeCountPlaceholder")} />
                     </SelectTrigger>
                     <SelectContent>
                         {EMPLOYEE_COUNTS.map((count) => (
@@ -213,32 +214,28 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
     const renderScope = () => (
         <div className="space-y-6 max-w-md mx-auto">
             <div className="text-center mb-4">
-                <h2 className="text-xl font-bold">Define your ISMS Scope</h2>
+                <h2 className="text-xl font-bold">{t("onboarding.scopeTitle")}</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                    What parts of your organization does the ISMS cover?
-                    This is required for ISO 27001 (clause 4.3).
+                    {t("onboarding.scopeSubtitle")}
                 </p>
             </div>
             <div className="space-y-2">
-                <Label htmlFor="scope_description">Scope Description</Label>
+                <Label htmlFor="scope_description">{t("onboarding.scopeLabel")}</Label>
                 <Textarea
                     id="scope_description"
                     rows={5}
                     value={data.scope_description || ""}
                     onChange={(e) => updateField("scope_description", e.target.value)}
-                    placeholder={`e.g. "The Information Security Management System covers all IT services, cloud infrastructure, and customer data processing activities of ${data.org_name || "the organization"}, located at the main office in [City]."`}
+                    placeholder={t("onboarding.scopePlaceholder", { orgName: data.org_name || t("onboarding.orgDefault") })}
                 />
                 <p className="text-xs text-muted-foreground">
-                    Tip: Include physical locations, business processes, and systems in scope.
-                    You can refine this later.
+                    {t("onboarding.scopeHint")}
                 </p>
             </div>
             <div className="bg-blue-50 dark:bg-blue-950/30 rounded-lg p-4 text-sm">
-                <p className="font-semibold text-blue-800 dark:text-blue-300">ISO 27001 Clause 4.3 — Scope</p>
+                <p className="font-semibold text-blue-800 dark:text-blue-300">{t("onboarding.isoClauseTitle")}</p>
                 <p className="text-blue-700 dark:text-blue-400 mt-1">
-                    The scope defines the boundaries of your ISMS. Consider:
-                    internal/external issues (4.1), interested parties (4.2),
-                    and interfaces between your activities and those performed by others.
+                    {t("onboarding.isoClauseDescription")}
                 </p>
             </div>
         </div>
@@ -247,14 +244,13 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
     const renderTimeline = () => (
         <div className="space-y-6 max-w-md mx-auto">
             <div className="text-center mb-4">
-                <h2 className="text-xl font-bold">Certification Target Date</h2>
+                <h2 className="text-xl font-bold">{t("onboarding.timelineTitle")}</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                    When do you aim to achieve ISO 27001 certification?
-                    This helps us set milestone deadlines on your timeline.
+                    {t("onboarding.timelineSubtitle")}
                 </p>
             </div>
             <div className="space-y-2">
-                <Label htmlFor="certification_target_date">Target Certification Date</Label>
+                <Label htmlFor="certification_target_date">{t("onboarding.targetDateLabel")}</Label>
                 <Input
                     id="certification_target_date"
                     type="date"
@@ -262,17 +258,17 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
                     onChange={(e) => updateField("certification_target_date", e.target.value)}
                 />
                 <p className="text-xs text-muted-foreground">
-                    A typical ISO 27001 implementation takes 6-12 months for a PMI.
+                    {t("onboarding.targetDateHint")}
                 </p>
             </div>
             <div className="bg-amber-50 dark:bg-amber-950/30 rounded-lg p-4 text-sm">
-                <p className="font-semibold text-amber-800 dark:text-amber-300">Typical PMI Timeline</p>
+                <p className="font-semibold text-amber-800 dark:text-amber-300">{t("onboarding.typicalTimeline")}</p>
                 <ul className="mt-2 space-y-1 text-amber-700 dark:text-amber-400">
-                    <li>Months 1-2: Gap analysis, risk assessment</li>
-                    <li>Months 3-5: Controls implementation, documentation</li>
-                    <li>Months 6-8: Training, evidence collection, internal audit</li>
-                    <li>Months 9-10: Management review, corrective actions</li>
-                    <li>Months 11-12: Stage 1 & Stage 2 external audits</li>
+                    <li>{t("onboarding.timelineMonth12")}</li>
+                    <li>{t("onboarding.timelineMonth35")}</li>
+                    <li>{t("onboarding.timelineMonth68")}</li>
+                    <li>{t("onboarding.timelineMonth910")}</li>
+                    <li>{t("onboarding.timelineMonth1112")}</li>
                 </ul>
             </div>
         </div>
@@ -281,9 +277,9 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
     const renderSummary = () => (
         <div className="space-y-6 max-w-md mx-auto">
             <div className="text-center mb-4">
-                <h2 className="text-xl font-bold">Ready to Go!</h2>
+                <h2 className="text-xl font-bold">{t("onboarding.summaryTitle")}</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                    Review your setup and start your ISO 27001 journey.
+                    {t("onboarding.summarySubtitle")}
                 </p>
             </div>
             <Card>
@@ -291,16 +287,16 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
                     <div className="flex items-center gap-3">
                         <Building2 className="w-5 h-5 text-muted-foreground shrink-0" />
                         <div>
-                            <div className="text-xs text-muted-foreground">Organization</div>
-                            <div className="font-medium">{data.org_name || "Not set"}</div>
+                            <div className="text-xs text-muted-foreground">{t("onboarding.summaryOrg")}</div>
+                            <div className="font-medium">{data.org_name || t("onboarding.notSet")}</div>
                         </div>
                     </div>
                     {data.industry && (
                         <div className="flex items-center gap-3">
                             <Target className="w-5 h-5 text-muted-foreground shrink-0" />
                             <div>
-                                <div className="text-xs text-muted-foreground">Industry</div>
-                                <div className="font-medium">{data.industry}</div>
+                                <div className="text-xs text-muted-foreground">{t("onboarding.summaryIndustry")}</div>
+                                <div className="font-medium">{t(data.industry)}</div>
                             </div>
                         </div>
                     )}
@@ -308,7 +304,7 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
                         <div className="flex items-center gap-3">
                             <Building2 className="w-5 h-5 text-muted-foreground shrink-0" />
                             <div>
-                                <div className="text-xs text-muted-foreground">Employees</div>
+                                <div className="text-xs text-muted-foreground">{t("onboarding.summaryEmployees")}</div>
                                 <div className="font-medium">{data.employee_count}</div>
                             </div>
                         </div>
@@ -317,7 +313,7 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
                         <div className="flex items-start gap-3">
                             <ShieldCheck className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
                             <div>
-                                <div className="text-xs text-muted-foreground">ISMS Scope</div>
+                                <div className="text-xs text-muted-foreground">{t("onboarding.summaryScope")}</div>
                                 <div className="text-sm">{data.scope_description}</div>
                             </div>
                         </div>
@@ -326,9 +322,9 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
                         <div className="flex items-center gap-3">
                             <CalendarDays className="w-5 h-5 text-muted-foreground shrink-0" />
                             <div>
-                                <div className="text-xs text-muted-foreground">Target Date</div>
+                                <div className="text-xs text-muted-foreground">{t("onboarding.summaryTargetDate")}</div>
                                 <div className="font-medium">
-                                    {new Date(data.certification_target_date + "T00:00:00").toLocaleDateString("en-GB", {
+                                    {new Date(data.certification_target_date + "T00:00:00").toLocaleDateString("it-IT", {
                                         day: "numeric",
                                         month: "long",
                                         year: "numeric",
@@ -341,9 +337,7 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
             </Card>
             <div className="bg-green-50 dark:bg-green-950/30 rounded-lg p-4 text-sm text-center">
                 <p className="text-green-800 dark:text-green-300">
-                    After setup, you can start a <strong>Gap Analysis</strong> to assess your
-                    current maturity, and use the <strong>Compliance Timeline</strong> to track
-                    your progress toward certification.
+                    {t("onboarding.summaryNextSteps")}
                 </p>
             </div>
         </div>
@@ -410,17 +404,17 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
                         {step > 0 && (
                             <Button variant="outline" onClick={handleBack}>
                                 <ChevronLeft className="w-4 h-4 mr-1" />
-                                Back
+                                {t("onboarding.back")}
                             </Button>
                         )}
                     </div>
                     <div className="text-sm text-muted-foreground">
-                        Step {step + 1} of {STEPS.length}
+                        {t("onboarding.stepProgress", { current: step + 1, total: STEPS.length })}
                     </div>
                     <div>
                         {step < STEPS.length - 1 ? (
                             <Button onClick={handleNext} disabled={!canProceed()}>
-                                Next
+                                {t("onboarding.next")}
                                 <ChevronRight className="w-4 h-4 ml-1" />
                             </Button>
                         ) : (
@@ -433,7 +427,7 @@ export function OnboardingWizard({ onComplete, initialData }: OnboardingWizardPr
                                 ) : (
                                     <CheckCircle2 className="w-4 h-4 mr-2" />
                                 )}
-                                Complete Setup
+                                {t("onboarding.completeSetup")}
                             </Button>
                         )}
                     </div>

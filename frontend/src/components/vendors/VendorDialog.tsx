@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { useTranslation } from 'react-i18next'
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -31,9 +32,9 @@ import {
 import { Vendor } from "@/types"
 
 const formSchema = z.object({
-    name: z.string().min(2, "Name must be at least 2 characters."),
+    name: z.string().min(2, "Il nome deve avere almeno 2 caratteri."),
     contact_name: z.string().optional(),
-    contact_email: z.string().email("Invalid email.").optional().or(z.literal("")),
+    contact_email: z.string().email("Email non valida.").optional().or(z.literal("")),
     criticality: z.enum(["Low", "Medium", "High", "Critical"]),
     status: z.enum(["Active", "Inactive"]),
     contract_start: z.string().optional(),
@@ -50,6 +51,7 @@ interface VendorDialogProps {
 }
 
 export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }: VendorDialogProps) {
+    const { t } = useTranslation()
     const toDateInput = (v?: string) => {
         if (!v) return ""
         return v.slice(0, 10) // "2026-01-15T00:00:00" → "2026-01-15"
@@ -100,9 +102,9 @@ export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                    <DialogTitle>{vendor ? "Edit Vendor" : "Add New Vendor"}</DialogTitle>
+                    <DialogTitle>{vendor ? t('vendorDialog.editTitle') : t('vendorDialog.addTitle')}</DialogTitle>
                     <DialogDescription>
-                        {vendor ? "Update the vendor details." : "Add a new vendor to the directory."}
+                        {vendor ? t('vendorDialog.editDescription') : t('vendorDialog.addDescription')}
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -112,9 +114,9 @@ export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }
                             name="name"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Vendor Name</FormLabel>
+                                    <FormLabel>{t('vendorDialog.name')}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Acme Corp" {...field} />
+                                        <Input placeholder={t('vendorDialog.namePlaceholder')} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -126,9 +128,9 @@ export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }
                                 name="contact_name"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Contact Name</FormLabel>
+                                        <FormLabel>{t('vendorDialog.contactName')}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="John Doe" {...field} />
+                                            <Input placeholder={t('vendorDialog.contactNamePlaceholder')} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -139,9 +141,9 @@ export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }
                                 name="contact_email"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Contact Email</FormLabel>
+                                        <FormLabel>{t('vendorDialog.contactEmail')}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="contact@acme.com" {...field} />
+                                            <Input placeholder={t('vendorDialog.contactEmailPlaceholder')} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -154,18 +156,18 @@ export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }
                                 name="criticality"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Criticality</FormLabel>
+                                        <FormLabel>{t('vendorDialog.criticality')}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select criticality" />
+                                                    <SelectValue placeholder={t('vendorDialog.criticalityPlaceholder')} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="Low">Low</SelectItem>
-                                                <SelectItem value="Medium">Medium</SelectItem>
-                                                <SelectItem value="High">High</SelectItem>
-                                                <SelectItem value="Critical">Critical</SelectItem>
+                                                <SelectItem value="Low">{t('vendorDialog.criticalityLow')}</SelectItem>
+                                                <SelectItem value="Medium">{t('vendorDialog.criticalityMedium')}</SelectItem>
+                                                <SelectItem value="High">{t('vendorDialog.criticalityHigh')}</SelectItem>
+                                                <SelectItem value="Critical">{t('vendorDialog.criticalityCritical')}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -177,16 +179,16 @@ export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }
                                 name="status"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Status</FormLabel>
+                                        <FormLabel>{t('vendorDialog.status')}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select status" />
+                                                    <SelectValue placeholder={t('vendorDialog.statusPlaceholder')} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="Active">Active</SelectItem>
-                                                <SelectItem value="Inactive">Inactive</SelectItem>
+                                                <SelectItem value="Active">{t('vendorDialog.statusActive')}</SelectItem>
+                                                <SelectItem value="Inactive">{t('vendorDialog.statusInactive')}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -200,7 +202,7 @@ export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }
                                 name="contract_start"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Contract Start</FormLabel>
+                                        <FormLabel>{t('vendorDialog.contractStart')}</FormLabel>
                                         <FormControl>
                                             <Input type="date" {...field} />
                                         </FormControl>
@@ -213,7 +215,7 @@ export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }
                                 name="contract_end"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Contract End</FormLabel>
+                                        <FormLabel>{t('vendorDialog.contractEnd')}</FormLabel>
                                         <FormControl>
                                             <Input type="date" {...field} />
                                         </FormControl>
@@ -227,9 +229,9 @@ export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }
                             name="description"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Description</FormLabel>
+                                    <FormLabel>{t('vendorDialog.description')}</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder="Vendor description..." {...field} />
+                                        <Textarea placeholder={t('vendorDialog.descriptionPlaceholder')} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -237,10 +239,10 @@ export function VendorDialog({ open, onOpenChange, vendor, onSubmit, isLoading }
                         />
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                                Cancel
+                                {t('common.actions.cancel')}
                             </Button>
                             <Button type="submit" disabled={isLoading}>
-                                {isLoading ? "Saving..." : "Save Vendor"}
+                                {isLoading ? t('common.states.saving') : t('vendorDialog.saveVendor')}
                             </Button>
                         </DialogFooter>
                     </form>

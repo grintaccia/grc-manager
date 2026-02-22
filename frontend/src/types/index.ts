@@ -39,6 +39,7 @@ export interface Evidence {
     title: string;
     file_path?: string;
     url?: string;
+    notes?: string;
     control_id: string;
     collected_by: string;
     collected_at: string;
@@ -622,4 +623,52 @@ export interface SecuritySettings {
 
 export interface PublicSettings {
     google_client_id?: string;
+}
+
+// Certification Guide (Phase 16)
+export interface RequirementStatusItem {
+    id: string;
+    title: string;
+    iso_clause: string;
+    is_mandatory: boolean;
+    check_type: string;
+    status: 'NOT_STARTED' | 'IN_PROGRESS' | 'SATISFIED';
+    detail: string;
+    help_text: string;
+    drafter_template_id?: string;
+    link: string;
+}
+
+export interface NextStep {
+    priority: number;
+    title: string;
+    detail: string;
+    link: string;
+    module: string;
+    drafter_template_id?: string;
+}
+
+export interface CurrentPhase {
+    phase_order: number | null;
+    title: string | null;
+    progress: number;
+    detail: string;
+    status: string | null;
+}
+
+export interface CertificationOverview {
+    overall_progress: number;
+    completed_phases: number;
+    total_phases: number;
+    mandatory_satisfied: number;
+    mandatory_total: number;
+    recommended_satisfied: number;
+    recommended_total: number;
+}
+
+export interface CertificationStatus {
+    current_phase: CurrentPhase;
+    next_steps: NextStep[];
+    overview: CertificationOverview;
+    milestones: ComplianceMilestone[];
 }

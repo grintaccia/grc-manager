@@ -1,5 +1,6 @@
 
 import { useState, useCallback } from "react"
+import { useTranslation } from 'react-i18next'
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -13,11 +14,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Risk, RiskCategory, RiskOwner } from "@/types"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 import { HelpTooltip } from "@/components/help/HelpTooltip"
-import { tooltips } from "@/data/helpContent"
+import { getTooltips } from "@/data/helpContent"
 
 export default function Risks() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [dialogOpen, setDialogOpen] = useState(false)
     const [selectedRisk, setSelectedRisk] = useState<Risk | undefined>(undefined)
@@ -57,10 +59,10 @@ export default function Risks() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["risks"] })
             setDialogOpen(false)
-            toast.success("Risk created")
+            toast.success(t('risks.toast.created'))
         },
         onError: () => {
-            toast.error("Failed to create risk")
+            toast.error(t('risks.toast.createError'))
         }
     })
 
@@ -72,10 +74,10 @@ export default function Risks() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["risks"] })
             setDialogOpen(false)
-            toast.success("Risk updated")
+            toast.success(t('risks.toast.updated'))
         },
         onError: () => {
-            toast.error("Failed to update risk")
+            toast.error(t('risks.toast.updateError'))
         }
     })
 
@@ -86,10 +88,10 @@ export default function Risks() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["risks"] })
             setRiskToDelete(null)
-            toast.success("Risk deleted")
+            toast.success(t('risks.toast.deleted'))
         },
         onError: () => {
-            toast.error("Failed to delete risk")
+            toast.error(t('risks.toast.deleteError'))
             setRiskToDelete(null)
         }
     })
@@ -101,10 +103,10 @@ export default function Risks() {
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["risks"] })
-            toast.success("Risk marked as reviewed")
+            toast.success(t('risks.toast.reviewed'))
         },
         onError: () => {
-            toast.error("Failed to mark risk as reviewed")
+            toast.error(t('risks.toast.reviewError'))
         }
     })
 
@@ -176,10 +178,10 @@ export default function Risks() {
         const now = new Date()
         const diffDays = Math.ceil((reviewDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
         if (diffDays < 0) {
-            return { label: `Review ${Math.abs(diffDays)}d overdue`, variant: 'destructive', overdue: true }
+            return { label: t('risks.reviewOverdue', { days: Math.abs(diffDays) }), variant: 'destructive', overdue: true }
         }
         if (diffDays <= 30) {
-            return { label: `Review in ${diffDays}d`, variant: 'outline', overdue: false }
+            return { label: t('risks.reviewSoon', { days: diffDays }), variant: 'outline', overdue: false }
         }
         return null
     }
@@ -203,9 +205,9 @@ export default function Risks() {
             link.download = `risk-register-${new Date().toISOString().slice(0, 10)}.pdf`
             link.click()
             URL.revokeObjectURL(url)
-            toast.success("Risk Register PDF exported successfully")
+            toast.success(t('risks.toast.pdfExported'))
         } catch {
-            toast.error("Failed to export Risk Register PDF")
+            toast.error(t('risks.toast.pdfExportError'))
         } finally {
             setExportingPdf(false)
         }
@@ -215,36 +217,36 @@ export default function Risks() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-3xl font-bold tracking-tight">Risk Register</h2>
+                    <h2 className="text-3xl font-bold tracking-tight">{t('risks.title')}</h2>
                     <p className="text-muted-foreground mt-1">
-                        Identify, assess, and manage ISO 27001 information security risks.
+                        {t('risks.subtitle')}
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Button variant="outline" className="flex items-center gap-2" onClick={exportPdf} disabled={exportingPdf}>
                         {exportingPdf ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-                        Export PDF
+                        {t('risks.exportPdf')}
                     </Button>
                     <ViewToggle view={viewMode} onViewChange={setViewMode} />
                     <Button onClick={openCreateDialog}>
                         <Plus className="mr-2 h-4 w-4" />
-                        Add Risk
+                        {t('risks.addRisk')}
                     </Button>
                 </div>
             </div>
 
-            <PageHelp content={pageHelp.risks} pageKey="risks" />
+            <PageHelp content={getPageHelp().risks} pageKey="risks" />
 
-            {/* Risk Heatmap */}
+            {/* Mappa di Calore Rischi */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Risk Heatmap</CardTitle>
+                    <CardTitle>{t('risks.heatmap.title')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="flex flex-col items-center">
                         <div className="flex">
                             <div className="flex flex-col justify-center mr-4 font-bold text-sm text-muted-foreground w-4">
-                                <span className="-rotate-90 whitespace-nowrap">Impact</span>
+                                <span className="-rotate-90 whitespace-nowrap">{t('risks.heatmap.impact')}</span>
                             </div>
                             <div className="grid grid-cols-5 gap-1">
                                 {heatmapData.map((row, rowIndex) => (
@@ -258,9 +260,9 @@ export default function Risks() {
                                             <div
                                                 key={`${rowIndex}-${colIndex}`}
                                                 className={`w-12 h-12 flex items-center justify-center border rounded text-sm font-bold 
-                                                    ${isNonZero ? heatmapCellClass[level.label] : 'bg-slate-50 text-slate-300'}
+                                                    ${isNonZero ? heatmapCellClass[level.label] : 'bg-slate-50 dark:bg-slate-800 text-slate-300 dark:text-slate-600'}
                                                 `}
-                                                title={`Likelihood: ${likelihood}, Impact: ${impact}, Risks: ${count}`}
+                                                title={t('risks.heatmap.cellTitle', { likelihood, impact, count })}
                                             >
                                                 {count > 0 ? count : ''}
                                             </div>
@@ -269,21 +271,21 @@ export default function Risks() {
                                 ))}
                             </div>
                         </div>
-                        <div className="mt-2 text-sm font-bold text-muted-foreground">Likelihood</div>
+                        <div className="mt-2 text-sm font-bold text-muted-foreground">{t('risks.heatmap.likelihood')}</div>
                     </div>
                 </CardContent>
             </Card>
 
-            {isLoading && <div>Loading risks...</div>}
+            {isLoading && <div>{t('risks.loading')}</div>}
 
             {!isLoading && risks?.length === 0 && (
                 <div className="text-center p-12 border-2 border-dashed rounded-lg text-muted-foreground bg-slate-50">
                     <div className="flex flex-col items-center justify-center">
                         <AlertTriangle className="h-10 w-10 text-muted-foreground opacity-50 mb-3" />
-                        <h3 className="text-lg font-medium">No risks identified yet</h3>
-                        <p className="text-sm mt-1 max-w-sm">Start by adding risks to your register to track threats to your assets.</p>
+                        <h3 className="text-lg font-medium">{t('risks.empty.title')}</h3>
+                        <p className="text-sm mt-1 max-w-sm">{t('risks.empty.subtitle')}</p>
                         <Button onClick={openCreateDialog} variant="outline" className="mt-4">
-                            Add First Risk
+                            {t('risks.empty.addFirst')}
                         </Button>
                     </div>
                 </div>
@@ -319,7 +321,7 @@ export default function Risks() {
                                                             onClick={(e) => handleReview(risk.id, e)}
                                                             className="p-0 hover:bg-transparent border-0 bg-transparent cursor-pointer"
                                                             type="button"
-                                                            title="Mark as Reviewed"
+                                                             title={t('risks.markReviewed')}
                                                         >
                                                             <CheckCircle2 className="h-3.5 w-3.5 text-green-600 opacity-70 hover:opacity-100 transition-opacity" />
                                                         </button>
@@ -346,7 +348,7 @@ export default function Risks() {
                                         <div className="mt-2 flex items-center gap-4">
                                             <div className="flex flex-col items-center">
                                                 <div className={`text-xl font-bold ${level.text}`}>{risk.likelihood * risk.impact}</div>
-                                                <span className="text-[10px] uppercase font-bold text-muted-foreground">Inherent</span>
+                                                <span className="text-[10px] uppercase font-bold text-muted-foreground">{t('risks.inherent')}</span>
                                             </div>
 
                                             {risk.residual_risk && (
@@ -354,7 +356,7 @@ export default function Risks() {
                                                     <ArrowRight className="h-4 w-4 text-muted-foreground opacity-50" />
                                                     <div className="flex flex-col items-center">
                                                         <div className="text-xl font-bold text-slate-700">{risk.residual_risk}</div>
-                                                        <span className="text-[10px] uppercase font-bold text-muted-foreground">Residual</span>
+                                                        <span className="text-[10px] uppercase font-bold text-muted-foreground">{t('risks.residual')}</span>
                                                     </div>
                                                 </>
                                             )}
@@ -367,15 +369,15 @@ export default function Risks() {
                                         <div className="mt-auto pt-3 border-t text-xs text-muted-foreground grid grid-cols-2 gap-2">
                                             {owner && (
                                                 <div className="col-span-2">
-                                                    <span className="font-semibold block">Owner:</span> {owner.name}
+                                                    <span className="font-semibold block">{t('risks.owner')}</span> {owner.name}
                                                 </div>
                                             )}
                                             <div>
-                                                <span className="font-semibold text-[10px] uppercase">Treatment</span>
+                                                <span className="font-semibold text-[10px] uppercase">{t('risks.treatment')}</span>
                                                 <div className="mt-0.5">{risk.treatment_option}</div>
                                             </div>
                                             <div className="text-right">
-                                                <span className="font-semibold text-[10px] uppercase">Asset ID</span>
+                                                <span className="font-semibold text-[10px] uppercase">{t('risks.assetId')}</span>
                                                 <div className="mt-0.5">{risk.asset_id}</div>
                                             </div>
                                         </div>
@@ -389,21 +391,21 @@ export default function Risks() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="w-[80px]">ID</TableHead>
-                                    <TableHead>Title</TableHead>
-                                    <TableHead>Category</TableHead>
+                                     <TableHead className="w-[80px]">{t('risks.table.id')}</TableHead>
+                                    <TableHead>{t('risks.table.title')}</TableHead>
+                                    <TableHead>{t('risks.table.category')}</TableHead>
                                     <TableHead className="text-center">
-                                        <span className="inline-flex items-center gap-1">Score <HelpTooltip text={tooltips['risks.risk-level'].text} /></span>
+                                        <span className="inline-flex items-center gap-1">{t('risks.table.score')} <HelpTooltip text={getTooltips()['risks.risk-level'].text} /></span>
                                     </TableHead>
-                                    <TableHead className="text-center">Level</TableHead>
+                                    <TableHead className="text-center">{t('risks.table.level')}</TableHead>
                                     <TableHead>
-                                        <span className="inline-flex items-center gap-1">Status <HelpTooltip text={tooltips['risks.treatment'].text} /></span>
+                                        <span className="inline-flex items-center gap-1">{t('risks.table.status')} <HelpTooltip text={getTooltips()['risks.treatment'].text} /></span>
                                     </TableHead>
-                                    <TableHead>Owner</TableHead>
+                                    <TableHead>{t('risks.table.owner')}</TableHead>
                                     <TableHead className="text-center">
-                                        <span className="inline-flex items-center gap-1">Review <HelpTooltip text={tooltips['risks.review-date'].text} /></span>
+                                        <span className="inline-flex items-center gap-1">{t('risks.table.review')} <HelpTooltip text={getTooltips()['risks.review-date'].text} /></span>
                                     </TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
+                                    <TableHead className="text-right">{t('risks.table.actions')}</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -449,7 +451,7 @@ export default function Risks() {
                                                                 size="icon"
                                                                 onClick={(e) => handleReview(risk.id, e)}
                                                                 className="h-7 w-7 text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
-                                                                title="Mark as Reviewed"
+                                                            title={t('risks.markReviewed')}
                                                             >
                                                                 <CheckCircle2 className="h-4 w-4" />
                                                             </Button>
@@ -492,17 +494,17 @@ export default function Risks() {
                 <Dialog open={riskToDelete !== null} onOpenChange={(open) => !open && cancelDelete()}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Delete Risk</DialogTitle>
+                            <DialogTitle>{t('risks.deleteDialog.title')}</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete this risk? This action cannot be undone.
+                                {t('risks.deleteDialog.message')}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <Button variant="outline" onClick={cancelDelete}>
-                                Cancel
+                                {t('common.actions.cancel')}
                             </Button>
                             <Button variant="destructive" onClick={confirmDelete} disabled={deleteMutation.isPending}>
-                                {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                                {deleteMutation.isPending ? t('common.states.deleting') : t('common.actions.delete')}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

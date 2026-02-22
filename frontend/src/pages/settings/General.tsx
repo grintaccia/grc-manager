@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import { api } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -16,9 +17,17 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { toast } from "sonner"
-import { Loader2, Save } from "lucide-react"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+import { Loader2, Save, Globe } from "lucide-react"
 import type { GeneralSettings } from "@/types"
 import { useEffect } from "react"
+import i18n from "@/i18n"
 
 const generalSchema = z.object({
     org_name: z.string().optional(),
@@ -31,6 +40,7 @@ const generalSchema = z.object({
 type GeneralFormValues = z.infer<typeof generalSchema>
 
 export default function GeneralSettingsPage() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
 
     const form = useForm<GeneralFormValues>({
@@ -71,10 +81,10 @@ export default function GeneralSettingsPage() {
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["settings-general"] })
-            toast.success("General settings saved")
+            toast.success(t("settingsGeneral.saveSuccess"))
         },
         onError: () => {
-            toast.error("Failed to save general settings")
+            toast.error(t("settingsGeneral.saveError"))
         },
     })
 
@@ -93,18 +103,17 @@ export default function GeneralSettingsPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h2 className="text-3xl font-bold tracking-tight">General Settings</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t("settingsGeneral.title")}</h2>
                 <p className="text-muted-foreground mt-1">
-                    Organization details and ISMS scope information.
+                    {t("settingsGeneral.subtitle")}
                 </p>
             </div>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Organization</CardTitle>
+                    <CardTitle>{t("settingsGeneral.cardTitle")}</CardTitle>
                     <CardDescription>
-                        These settings define your organization's identity and ISO 27001 scope.
-                        They are also used in reports and the compliance timeline.
+                        {t("settingsGeneral.cardDescription")}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -115,9 +124,9 @@ export default function GeneralSettingsPage() {
                                 name="org_name"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Organization Name</FormLabel>
+                                        <FormLabel>{t("settingsGeneral.orgNameLabel")}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="Acme Corp" {...field} />
+                                            <Input placeholder={t("settingsGeneral.orgNamePlaceholder")} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -128,9 +137,9 @@ export default function GeneralSettingsPage() {
                                 name="industry"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Industry</FormLabel>
+                                        <FormLabel>{t("settingsGeneral.industryLabel")}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="e.g. Technology, Healthcare, Finance" {...field} />
+                                            <Input placeholder={t("settingsGeneral.industryPlaceholder")} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -141,10 +150,10 @@ export default function GeneralSettingsPage() {
                                 name="scope_description"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>ISMS Scope Description</FormLabel>
+                                        <FormLabel>{t("settingsGeneral.scopeLabel")}</FormLabel>
                                         <FormControl>
                                             <Textarea
-                                                placeholder="Describe the scope of your Information Security Management System..."
+                                                placeholder={t("settingsGeneral.scopePlaceholder")}
                                                 rows={3}
                                                 {...field}
                                             />
@@ -159,9 +168,9 @@ export default function GeneralSettingsPage() {
                                     name="employee_count"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Employee Count</FormLabel>
+                                            <FormLabel>{t("settingsGeneral.employeeCountLabel")}</FormLabel>
                                             <FormControl>
-                                                <Input placeholder="e.g. 50, 100-200" {...field} />
+                                                <Input placeholder={t("settingsGeneral.employeeCountPlaceholder")} {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -172,7 +181,7 @@ export default function GeneralSettingsPage() {
                                     name="certification_target_date"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Certification Target Date</FormLabel>
+                                            <FormLabel>{t("settingsGeneral.certDateLabel")}</FormLabel>
                                             <FormControl>
                                                 <Input type="date" {...field} />
                                             </FormControl>
@@ -188,11 +197,44 @@ export default function GeneralSettingsPage() {
                                     ) : (
                                         <Save className="mr-2 h-4 w-4" />
                                     )}
-                                    Save Changes
+                                    {t("settingsGeneral.saveButton")}
                                 </Button>
                             </div>
                         </form>
                     </Form>
+                </CardContent>
+            </Card>
+
+            {/* Language Switcher */}
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Globe className="h-5 w-5" />
+                        {t("settingsGeneral.languageCardTitle")}
+                    </CardTitle>
+                    <CardDescription>
+                        {t("settingsGeneral.languageCardDescription")}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="max-w-xs space-y-2">
+                        <label className="text-sm font-medium">{t("settingsGeneral.languageLabel")}</label>
+                        <Select
+                            value={i18n.language?.startsWith("en") ? "en" : "it"}
+                            onValueChange={(value) => {
+                                i18n.changeLanguage(value)
+                                toast.success(t("settingsGeneral.languageChanged"))
+                            }}
+                        >
+                            <SelectTrigger>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="it">🇮🇹 {t("settingsGeneral.languageIT")}</SelectItem>
+                                <SelectItem value="en">🇬🇧 {t("settingsGeneral.languageEN")}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
                 </CardContent>
             </Card>
         </div>

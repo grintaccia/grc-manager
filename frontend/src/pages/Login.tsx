@@ -70,7 +70,7 @@ export default function Login() {
             await fetchUser()
             navigate('/')
         } catch (err: any) {
-            setError(err.response?.data?.detail || "Login failed")
+            setError(err.response?.data?.detail || "Accesso non riuscito")
         } finally {
             setLoading(false)
         }
@@ -89,7 +89,7 @@ export default function Login() {
             await fetchUser()
             navigate('/')
         } catch (err: any) {
-            setError(err.response?.data?.detail || "Google login failed")
+            setError(err.response?.data?.detail || "Accesso con Google non riuscito")
         } finally {
             setLoading(false)
         }
@@ -153,7 +153,7 @@ export default function Login() {
                         <ShieldCheck className="h-12 w-12 text-primary" />
                     </div>
                     <CardTitle className="text-2xl">GRC Manager</CardTitle>
-                    <CardDescription>Login to access your ISMS</CardDescription>
+                    <CardDescription>Accedi al tuo ISMS</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleLogin}>
                     <CardContent className="space-y-4">
@@ -181,7 +181,7 @@ export default function Login() {
                     </CardContent>
                     <CardFooter className="flex flex-col gap-3">
                         <Button className="w-full" type="submit" disabled={loading}>
-                            {loading ? "Signing in..." : "Sign in"}
+                            {loading ? "Accesso in corso..." : "Accedi"}
                         </Button>
 
                         {/* Google SSO — only shown when google_client_id is configured */}
@@ -192,7 +192,7 @@ export default function Login() {
                                         <span className="w-full border-t" />
                                     </div>
                                     <div className="relative flex justify-center text-xs uppercase">
-                                        <span className="bg-card px-2 text-muted-foreground">or</span>
+                                        <span className="bg-card px-2 text-muted-foreground">oppure</span>
                                     </div>
                                 </div>
                                 <div ref={googleBtnRef} className="w-full flex justify-center" />

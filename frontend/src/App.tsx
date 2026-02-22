@@ -22,6 +22,7 @@ import ManagementReviews from "@/pages/ManagementReviews"
 import ManagementReviewDetail from "@/pages/ManagementReviewDetail"
 import GapAnalysis from "@/pages/GapAnalysis"
 import ComplianceTimeline from "@/pages/ComplianceTimeline"
+import CertificationGuide from "@/pages/CertificationGuide"
 import CsvImport from "@/pages/CsvImport"
 import Backup from "@/pages/Backup"
 import Reports from "@/pages/Reports"
@@ -78,7 +79,8 @@ function App() {
               <Route path="management-reviews" element={<ManagementReviews />} />
               <Route path="management-reviews/:id" element={<ManagementReviewDetail />} />
               <Route path="gap-analysis" element={<GapAnalysis />} />
-              <Route path="timeline" element={<ComplianceTimeline />} />
+              <Route path="timeline" element={<Navigate to="/certification-guide" replace />} />
+              <Route path="certification-guide" element={<CertificationGuide />} />
               <Route path="import" element={<CsvImport />} />
               <Route path="backup" element={<Backup />} />
               <Route path="reports" element={<Reports />} />

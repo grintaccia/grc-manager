@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -22,11 +23,12 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 
 const ownerSchema = z.object({
-    name: z.string().min(1, "Name is required"),
+    name: z.string().min(1, "Il nome è obbligatorio"),
     description: z.string().optional(),
 })
 
 export default function RiskOwnerSettings() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [dialogOpen, setDialogOpen] = useState(false)
     const [selectedOwner, setSelectedOwner] = useState<RiskOwner | null>(null)
@@ -56,10 +58,10 @@ export default function RiskOwnerSettings() {
             queryClient.invalidateQueries({ queryKey: ["risk-owners"] })
             setDialogOpen(false)
             form.reset()
-            toast.success("Risk owner created")
+            toast.success(t("settingsRiskOwners.createSuccess"))
         },
         onError: () => {
-            toast.error("Failed to create risk owner")
+            toast.error(t("settingsRiskOwners.createError"))
         }
     })
 
@@ -72,10 +74,10 @@ export default function RiskOwnerSettings() {
             setDialogOpen(false)
             setSelectedOwner(null)
             form.reset()
-            toast.success("Risk owner updated")
+            toast.success(t("settingsRiskOwners.updateSuccess"))
         },
         onError: () => {
-            toast.error("Failed to update risk owner")
+            toast.error(t("settingsRiskOwners.updateError"))
         }
     })
 
@@ -86,10 +88,10 @@ export default function RiskOwnerSettings() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["risk-owners"] })
             setOwnerToDelete(null)
-            toast.success("Risk owner deleted")
+            toast.success(t("settingsRiskOwners.deleteSuccess"))
         },
         onError: () => {
-            toast.error("Failed to delete risk owner")
+            toast.error(t("settingsRiskOwners.deleteError"))
         }
     })
 
@@ -123,32 +125,32 @@ export default function RiskOwnerSettings() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-3xl font-bold tracking-tight">Risk Owners</h2>
+                    <h2 className="text-3xl font-bold tracking-tight">{t("settingsRiskOwners.title")}</h2>
                     <p className="text-muted-foreground mt-1">
-                        Manage the roles or individuals responsible for risks.
+                        {t("settingsRiskOwners.subtitle")}
                     </p>
                 </div>
                 <Button onClick={openCreateDialog}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Add Owner
+                    {t("settingsRiskOwners.addOwner")}
                 </Button>
             </div>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Owners</CardTitle>
+                    <CardTitle>{t("settingsRiskOwners.owners")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Description</TableHead>
-                                <TableHead className="w-[100px]">Actions</TableHead>
+                                <TableHead>{t("settingsRiskOwners.name")}</TableHead>
+                                <TableHead>{t("settingsRiskOwners.description")}</TableHead>
+                                <TableHead className="w-[100px]">{t("settingsRiskOwners.actions")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {isLoading && <TableRow><TableCell colSpan={3}>Loading...</TableCell></TableRow>}
+                            {isLoading && <TableRow><TableCell colSpan={3}>{t("settingsRiskOwners.loading")}</TableCell></TableRow>}
                             {owners?.map((owner) => (
                                 <TableRow key={owner.id}>
                                     <TableCell className="font-medium">{owner.name}</TableCell>
@@ -173,7 +175,7 @@ export default function RiskOwnerSettings() {
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>{selectedOwner ? "Edit Owner" : "Add Owner"}</DialogTitle>
+                        <DialogTitle>{selectedOwner ? t("settingsRiskOwners.editOwner") : t("settingsRiskOwners.addOwner")}</DialogTitle>
                     </DialogHeader>
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -182,7 +184,7 @@ export default function RiskOwnerSettings() {
                                 name="name"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Name</FormLabel>
+                                        <FormLabel>{t("settingsRiskOwners.name")}</FormLabel>
                                         <FormControl>
                                             <Input {...field} />
                                         </FormControl>
@@ -195,7 +197,7 @@ export default function RiskOwnerSettings() {
                                 name="description"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Description</FormLabel>
+                                        <FormLabel>{t("settingsRiskOwners.description")}</FormLabel>
                                         <FormControl>
                                             <Input {...field} />
                                         </FormControl>
@@ -205,7 +207,7 @@ export default function RiskOwnerSettings() {
                             />
                             <DialogFooter>
                                 <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-                                    {selectedOwner ? "Save Changes" : "Create Owner"}
+                                    {selectedOwner ? t("settingsRiskOwners.saveChanges") : t("settingsRiskOwners.createOwner")}
                                 </Button>
                             </DialogFooter>
                         </form>
@@ -216,15 +218,15 @@ export default function RiskOwnerSettings() {
             <Dialog open={ownerToDelete !== null} onOpenChange={(open) => !open && setOwnerToDelete(null)}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Delete Owner</DialogTitle>
+                        <DialogTitle>{t("settingsRiskOwners.deleteOwner")}</DialogTitle>
                         <DialogDescription>
-                            Are you sure you want to delete this owner? This operation will fail if the owner is assigned to any risks.
+                            {t("settingsRiskOwners.deleteConfirmation")}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setOwnerToDelete(null)}>Cancel</Button>
+                        <Button variant="outline" onClick={() => setOwnerToDelete(null)}>{t("settingsRiskOwners.cancel")}</Button>
                         <Button variant="destructive" onClick={() => ownerToDelete && deleteMutation.mutate(ownerToDelete)} disabled={deleteMutation.isPending}>
-                            Delete
+                            {t("settingsRiskOwners.delete")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

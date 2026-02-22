@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import { api } from "@/lib/api"
 import { Audit, AuditFinding, FindingType, FindingStatus } from "@/types"
 import { Button } from "@/components/ui/button"
@@ -16,20 +17,28 @@ import { toast } from "sonner"
 
 const AUDIT_STEPS = ["PLANNED", "IN_PROGRESS", "COMPLETED", "CLOSED"]
 
+const stepLabels: Record<string, string> = {
+    PLANNED: "auditDetail.steps.planned",
+    IN_PROGRESS: "auditDetail.steps.inProgress",
+    COMPLETED: "auditDetail.steps.completed",
+    CLOSED: "auditDetail.steps.closed",
+}
+
 const findingTypeConfig: Record<FindingType, { label: string; color: string }> = {
-    OBSERVATION: { label: "Observation", color: "bg-blue-500" },
-    MINOR_NC: { label: "Minor NC", color: "bg-yellow-500" },
-    MAJOR_NC: { label: "Major NC", color: "bg-red-500" },
-    OPPORTUNITY: { label: "Opportunity", color: "bg-green-500" },
+    OBSERVATION: { label: "auditDetail.findingTypes.observation", color: "bg-blue-500" },
+    MINOR_NC: { label: "auditDetail.findingTypes.minorNc", color: "bg-yellow-500" },
+    MAJOR_NC: { label: "auditDetail.findingTypes.majorNc", color: "bg-red-500" },
+    OPPORTUNITY: { label: "auditDetail.findingTypes.opportunity", color: "bg-green-500" },
 }
 
 const findingStatusConfig: Record<FindingStatus, { label: string; color: string }> = {
-    OPEN: { label: "Open", color: "bg-red-500" },
-    IN_PROGRESS: { label: "In Progress", color: "bg-yellow-500" },
-    CLOSED: { label: "Closed", color: "bg-green-500" },
+    OPEN: { label: "auditDetail.findingStatuses.open", color: "bg-red-500" },
+    IN_PROGRESS: { label: "auditDetail.findingStatuses.inProgress", color: "bg-yellow-500" },
+    CLOSED: { label: "auditDetail.findingStatuses.closed", color: "bg-green-500" },
 }
 
 export default function AuditDetail() {
+    const { t } = useTranslation()
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
     const queryClient = useQueryClient()
@@ -57,10 +66,10 @@ export default function AuditDetail() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["audit", id] })
             queryClient.invalidateQueries({ queryKey: ["audits"] })
-            toast.success("Audit status updated")
+            toast.success(t("auditDetail.toast.statusUpdated"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to update status")
+            toast.error(error.response?.data?.detail || t("auditDetail.toast.statusError"))
         }
     })
 
@@ -74,10 +83,10 @@ export default function AuditDetail() {
             queryClient.invalidateQueries({ queryKey: ["audit", id] })
             queryClient.invalidateQueries({ queryKey: ["audits"] })
             setFindingDialogOpen(false)
-            toast.success("Finding recorded")
+            toast.success(t("auditDetail.toast.findingCreated"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to create finding")
+            toast.error(error.response?.data?.detail || t("auditDetail.toast.findingCreateError"))
         }
     })
 
@@ -90,10 +99,10 @@ export default function AuditDetail() {
             queryClient.invalidateQueries({ queryKey: ["audit", id] })
             queryClient.invalidateQueries({ queryKey: ["audits"] })
             setFindingDialogOpen(false)
-            toast.success("Finding updated")
+            toast.success(t("auditDetail.toast.findingUpdated"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to update finding")
+            toast.error(error.response?.data?.detail || t("auditDetail.toast.findingUpdateError"))
         }
     })
 
@@ -105,10 +114,10 @@ export default function AuditDetail() {
             queryClient.invalidateQueries({ queryKey: ["audit", id] })
             queryClient.invalidateQueries({ queryKey: ["audits"] })
             setFindingToDelete(null)
-            toast.success("Finding deleted")
+            toast.success(t("auditDetail.toast.findingDeleted"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to delete finding")
+            toast.error(error.response?.data?.detail || t("auditDetail.toast.findingDeleteError"))
             setFindingToDelete(null)
         }
     })
@@ -153,16 +162,16 @@ export default function AuditDetail() {
             link.download = `audit-findings-${id}-${new Date().toISOString().slice(0, 10)}.pdf`
             link.click()
             URL.revokeObjectURL(url)
-            toast.success("Audit Findings PDF exported successfully")
+            toast.success(t("auditDetail.toast.pdfExported"))
         } catch {
-            toast.error("Failed to export Audit Findings PDF")
+            toast.error(t("auditDetail.toast.pdfExportError"))
         } finally {
             setExportingPdf(false)
         }
-    }, [id])
+    }, [id, t])
 
-    if (isLoading) return <div className="p-8">Loading audit details...</div>
-    if (!audit) return <div className="p-8">Audit not found</div>
+    if (isLoading) return <div className="p-8">{t("auditDetail.loading")}</div>
+    if (!audit) return <div className="p-8">{t("auditDetail.notFound")}</div>
 
     const currentStepIndex = AUDIT_STEPS.indexOf(audit.status)
 
@@ -185,20 +194,20 @@ export default function AuditDetail() {
                             {audit.audit_type}
                         </Badge>
                         {audit.lead_auditor && (
-                            <span className="text-sm text-muted-foreground">Led by {audit.lead_auditor}</span>
+                            <span className="text-sm text-muted-foreground">{t("auditDetail.leadAuditor", { name: audit.lead_auditor })}</span>
                         )}
                     </div>
                 </div>
                 <Button variant="outline" className="flex items-center gap-2" onClick={exportPdf} disabled={exportingPdf}>
                     {exportingPdf ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-                    Export PDF
+                    {t("auditDetail.exportPdf")}
                 </Button>
             </div>
 
             {/* Audit Workflow Tracker */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Audit Progress</CardTitle>
+                    <CardTitle>{t("auditDetail.progressTitle")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="relative flex items-center justify-between w-full">
@@ -218,7 +227,7 @@ export default function AuditDetail() {
                                         {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : <span>{index + 1}</span>}
                                     </div>
                                     <span className={`text-xs font-medium ${isCurrent ? "text-primary" : "text-muted-foreground"}`}>
-                                        {step.replace("_", " ")}
+                                        {t(stepLabels[step] || step)}
                                     </span>
                                 </div>
                             )
@@ -231,50 +240,50 @@ export default function AuditDetail() {
             <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Details</CardTitle>
+                        <CardTitle>{t("auditDetail.details")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {audit.scope && (
                             <div>
-                                <Label className="text-muted-foreground">Scope</Label>
+                                <Label className="text-muted-foreground">{t("auditDetail.scope")}</Label>
                                 <p className="mt-1 text-sm">{audit.scope}</p>
                             </div>
                         )}
                         {audit.objectives && (
                             <div>
-                                <Label className="text-muted-foreground">Objectives</Label>
+                                <Label className="text-muted-foreground">{t("auditDetail.objectives")}</Label>
                                 <p className="mt-1 text-sm">{audit.objectives}</p>
                             </div>
                         )}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <Label className="text-muted-foreground">Planned Start</Label>
+                                <Label className="text-muted-foreground">{t("auditDetail.plannedStart")}</Label>
                                 <p className="mt-1 text-sm">
-                                    {audit.planned_start ? format(new Date(audit.planned_start), "MMM d, yyyy") : "—"}
+                                    {audit.planned_start ? format(new Date(audit.planned_start), "dd/MM/yyyy") : "—"}
                                 </p>
                             </div>
                             <div>
-                                <Label className="text-muted-foreground">Planned End</Label>
+                                <Label className="text-muted-foreground">{t("auditDetail.plannedEnd")}</Label>
                                 <p className="mt-1 text-sm">
-                                    {audit.planned_end ? format(new Date(audit.planned_end), "MMM d, yyyy") : "—"}
+                                    {audit.planned_end ? format(new Date(audit.planned_end), "dd/MM/yyyy") : "—"}
                                 </p>
                             </div>
                             <div>
-                                <Label className="text-muted-foreground">Actual Start</Label>
+                                <Label className="text-muted-foreground">{t("auditDetail.actualStart")}</Label>
                                 <p className="mt-1 text-sm">
-                                    {audit.actual_start ? format(new Date(audit.actual_start), "MMM d, yyyy") : "—"}
+                                    {audit.actual_start ? format(new Date(audit.actual_start), "dd/MM/yyyy") : "—"}
                                 </p>
                             </div>
                             <div>
-                                <Label className="text-muted-foreground">Actual End</Label>
+                                <Label className="text-muted-foreground">{t("auditDetail.actualEnd")}</Label>
                                 <p className="mt-1 text-sm">
-                                    {audit.actual_end ? format(new Date(audit.actual_end), "MMM d, yyyy") : "—"}
+                                    {audit.actual_end ? format(new Date(audit.actual_end), "dd/MM/yyyy") : "—"}
                                 </p>
                             </div>
                         </div>
                         {audit.conclusion && (
                             <div>
-                                <Label className="text-muted-foreground">Conclusion</Label>
+                                <Label className="text-muted-foreground">{t("auditDetail.conclusion")}</Label>
                                 <div className="mt-1 text-sm bg-muted p-4 rounded-md">{audit.conclusion}</div>
                             </div>
                         )}
@@ -283,44 +292,44 @@ export default function AuditDetail() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Finding Summary</CardTitle>
+                        <CardTitle>{t("auditDetail.findingSummary")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="text-center p-4 rounded-lg bg-muted/50">
                                 <div className="text-3xl font-bold">{audit.findings.length}</div>
-                                <div className="text-xs text-muted-foreground">Total Findings</div>
+                                <div className="text-xs text-muted-foreground">{t("auditDetail.totalFindings")}</div>
                             </div>
                             <div className="text-center p-4 rounded-lg bg-red-50 dark:bg-red-950/20">
                                 <div className="text-3xl font-bold text-red-600">{openFindings}</div>
-                                <div className="text-xs text-muted-foreground">Open</div>
+                                <div className="text-xs text-muted-foreground">{t("auditDetail.openFindings")}</div>
                             </div>
                             <div className="text-center p-4 rounded-lg bg-orange-50 dark:bg-orange-950/20">
                                 <div className="text-3xl font-bold text-orange-600">{ncFindings}</div>
-                                <div className="text-xs text-muted-foreground">Non-Conformities</div>
+                                <div className="text-xs text-muted-foreground">{t("auditDetail.ncFindings")}</div>
                             </div>
                             <div className="text-center p-4 rounded-lg bg-red-100 dark:bg-red-950/40">
                                 <div className="text-3xl font-bold text-red-700">{majorNCs}</div>
-                                <div className="text-xs text-muted-foreground">Major NCs</div>
+                                <div className="text-xs text-muted-foreground">{t("auditDetail.majorNcFindings")}</div>
                             </div>
                         </div>
                         {/* Finding type breakdown */}
                         <div className="space-y-2">
-                            <Label className="text-muted-foreground text-xs">By Type</Label>
+                            <Label className="text-muted-foreground text-xs">{t("auditDetail.byType")}</Label>
                             {(["OBSERVATION", "MINOR_NC", "MAJOR_NC", "OPPORTUNITY"] as FindingType[]).map(type => {
                                 const count = audit.findings.filter(f => f.finding_type === type).length
                                 if (count === 0) return null
                                 return (
                                     <div key={type} className="flex items-center justify-between">
                                         <Badge className={`${findingTypeConfig[type].color} text-white border-0 text-[10px]`}>
-                                            {findingTypeConfig[type].label}
+                                            {t(findingTypeConfig[type].label)}
                                         </Badge>
                                         <span className="text-sm font-medium">{count}</span>
                                     </div>
                                 )
                             })}
                             {audit.findings.length === 0 && (
-                                <p className="text-sm text-muted-foreground text-center py-2">No findings yet</p>
+                                <p className="text-sm text-muted-foreground text-center py-2">{t("auditDetail.noFindingsYet")}</p>
                             )}
                         </div>
                     </CardContent>
@@ -332,24 +341,24 @@ export default function AuditDetail() {
                 <CardHeader className="flex flex-row items-center justify-between">
                     <div className="flex items-center gap-2">
                         <AlertTriangle className="h-5 w-5 text-muted-foreground" />
-                        <CardTitle>Findings</CardTitle>
+                        <CardTitle>{t("auditDetail.findings")}</CardTitle>
                         <Badge variant="secondary">{audit.findings.length}</Badge>
                     </div>
                     <Button size="sm" onClick={openCreateFinding}>
                         <Plus className="mr-2 h-4 w-4" />
-                        Add Finding
+                        {t("auditDetail.addFinding")}
                     </Button>
                 </CardHeader>
                 <CardContent>
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Title</TableHead>
-                                <TableHead>Type</TableHead>
-                                <TableHead>Control</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Due Date</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead>{t("auditDetail.table.title")}</TableHead>
+                                <TableHead>{t("auditDetail.table.type")}</TableHead>
+                                <TableHead>{t("auditDetail.table.control")}</TableHead>
+                                <TableHead>{t("auditDetail.table.status")}</TableHead>
+                                <TableHead>{t("auditDetail.table.dueDate")}</TableHead>
+                                <TableHead className="text-right">{t("auditDetail.table.actions")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -367,7 +376,7 @@ export default function AuditDetail() {
                                     </TableCell>
                                     <TableCell>
                                         <Badge className={`${findingTypeConfig[finding.finding_type]?.color || "bg-gray-500"} text-white border-0 text-[10px]`}>
-                                            {findingTypeConfig[finding.finding_type]?.label || finding.finding_type}
+                                            {t(findingTypeConfig[finding.finding_type]?.label || finding.finding_type)}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>
@@ -379,7 +388,7 @@ export default function AuditDetail() {
                                     </TableCell>
                                     <TableCell>
                                         <Badge className={`${findingStatusConfig[finding.status]?.color || "bg-gray-500"} text-white border-0 text-[10px]`}>
-                                            {findingStatusConfig[finding.status]?.label || finding.status}
+                                            {t(findingStatusConfig[finding.status]?.label || finding.status)}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>
@@ -387,7 +396,7 @@ export default function AuditDetail() {
                                             {finding.due_date ? (
                                                 <>
                                                     <Calendar className="h-3 w-3" />
-                                                    {format(new Date(finding.due_date), "MMM d, yyyy")}
+                                                    {format(new Date(finding.due_date), "dd/MM/yyyy")}
                                                 </>
                                             ) : "—"}
                                         </div>
@@ -416,8 +425,8 @@ export default function AuditDetail() {
                                 <TableRow>
                                     <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
                                         <ClipboardCheck className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                                        <p className="text-sm">No findings recorded yet.</p>
-                                        <p className="text-xs mt-1">Add findings as you conduct the audit.</p>
+                                        <p className="text-sm">{t("auditDetail.emptyFindings")}</p>
+                                        <p className="text-xs mt-1">{t("auditDetail.emptyFindingsHint")}</p>
                                     </TableCell>
                                 </TableRow>
                             )}
@@ -443,17 +452,17 @@ export default function AuditDetail() {
                 <Dialog open={findingToDelete !== null} onOpenChange={(open: boolean) => !open && setFindingToDelete(null)}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Delete Finding</DialogTitle>
+                             <DialogTitle>{t("auditDetail.deleteFinding.title")}</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete this finding? This action cannot be undone.
+                                {t("auditDetail.deleteFinding.message")}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setFindingToDelete(null)}>
-                                Cancel
+                                {t("common.actions.cancel")}
                             </Button>
                             <Button variant="destructive" onClick={confirmDeleteFinding} disabled={deleteFindingMutation.isPending}>
-                                {deleteFindingMutation.isPending ? "Deleting..." : "Delete"}
+                                {deleteFindingMutation.isPending ? t("common.states.deleting") : t("common.actions.delete")}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

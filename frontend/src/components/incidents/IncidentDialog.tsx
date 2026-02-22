@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
+import { useTranslation } from 'react-i18next'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import {
@@ -29,29 +30,29 @@ import {
 import { Loader2 } from "lucide-react"
 
 const SEVERITY_OPTIONS: { value: IncidentSeverity; label: string }[] = [
-    { value: "LOW", label: "Basso" },
-    { value: "MEDIUM", label: "Medio" },
-    { value: "HIGH", label: "Alto" },
-    { value: "CRITICAL", label: "Critico" },
+    { value: "LOW", label: "incidentDialog.severityOptions.low" },
+    { value: "MEDIUM", label: "incidentDialog.severityOptions.medium" },
+    { value: "HIGH", label: "incidentDialog.severityOptions.high" },
+    { value: "CRITICAL", label: "incidentDialog.severityOptions.critical" },
 ]
 
 const CATEGORY_OPTIONS: { value: IncidentCategory; label: string }[] = [
-    { value: "DATA_BREACH", label: "Data Breach" },
-    { value: "MALWARE", label: "Malware" },
-    { value: "UNAUTHORIZED_ACCESS", label: "Accesso Non Autorizzato" },
-    { value: "PHYSICAL", label: "Sicurezza Fisica" },
-    { value: "SERVICE_DISRUPTION", label: "Interruzione Servizio" },
-    { value: "SOCIAL_ENGINEERING", label: "Social Engineering" },
-    { value: "POLICY_VIOLATION", label: "Violazione Policy" },
-    { value: "OTHER", label: "Altro" },
+    { value: "DATA_BREACH", label: "incidentDialog.categoryOptions.dataBreach" },
+    { value: "MALWARE", label: "incidentDialog.categoryOptions.malware" },
+    { value: "UNAUTHORIZED_ACCESS", label: "incidentDialog.categoryOptions.unauthorizedAccess" },
+    { value: "PHYSICAL", label: "incidentDialog.categoryOptions.physical" },
+    { value: "SERVICE_DISRUPTION", label: "incidentDialog.categoryOptions.serviceDisruption" },
+    { value: "SOCIAL_ENGINEERING", label: "incidentDialog.categoryOptions.socialEngineering" },
+    { value: "POLICY_VIOLATION", label: "incidentDialog.categoryOptions.policyViolation" },
+    { value: "OTHER", label: "incidentDialog.categoryOptions.other" },
 ]
 
 const STATUS_OPTIONS: { value: IncidentStatus; label: string }[] = [
-    { value: "REPORTED", label: "Segnalato" },
-    { value: "INVESTIGATING", label: "In Indagine" },
-    { value: "CONTAINED", label: "Contenuto" },
-    { value: "RESOLVED", label: "Risolto" },
-    { value: "CLOSED", label: "Chiuso" },
+    { value: "REPORTED", label: "incidentDialog.statusOptions.reported" },
+    { value: "INVESTIGATING", label: "incidentDialog.statusOptions.investigating" },
+    { value: "CONTAINED", label: "incidentDialog.statusOptions.contained" },
+    { value: "RESOLVED", label: "incidentDialog.statusOptions.resolved" },
+    { value: "CLOSED", label: "incidentDialog.statusOptions.closed" },
 ]
 
 const incidentSchema = z.object({
@@ -97,6 +98,7 @@ export default function IncidentDialog({
     onSubmit,
     isLoading,
 }: IncidentDialogProps) {
+    const { t } = useTranslation()
     const form = useForm<IncidentFormValues>({
         resolver: zodResolver(incidentSchema),
         defaultValues: {
@@ -179,18 +181,18 @@ export default function IncidentDialog({
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>
-                        {incident ? `Modifica ${incident.incident_number}` : "Nuovo Incidente"}
+                        {incident ? t("incidentDialog.editTitle", { incidentNumber: incident.incident_number }) : t("incidentDialog.createTitle")}
                     </DialogTitle>
                 </DialogHeader>
 
                 <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
                     {/* Row 1: Title */}
                     <div className="space-y-2">
-                        <Label htmlFor="title">Titolo *</Label>
+                        <Label htmlFor="title">{t("incidentDialog.fields.title")} *</Label>
                         <Input
                             id="title"
                             {...form.register("title")}
-                            placeholder="Descrizione breve dell'incidente"
+                            placeholder={t("incidentDialog.placeholders.title")}
                         />
                         {form.formState.errors.title && (
                             <p className="text-xs text-red-500">
@@ -202,7 +204,7 @@ export default function IncidentDialog({
                     {/* Row 2: Category + Severity + Status */}
                     <div className="grid grid-cols-3 gap-3">
                         <div className="space-y-2">
-                            <Label>Categoria</Label>
+                            <Label>{t("incidentDialog.fields.category")}</Label>
                             <Select
                                 value={form.watch("category")}
                                 onValueChange={(v) =>
@@ -215,14 +217,14 @@ export default function IncidentDialog({
                                 <SelectContent>
                                     {CATEGORY_OPTIONS.map((opt) => (
                                         <SelectItem key={opt.value} value={opt.value}>
-                                            {opt.label}
+                                            {t(opt.label)}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
                         <div className="space-y-2">
-                            <Label>Severita'</Label>
+                            <Label>{t("incidentDialog.fields.severity")}</Label>
                             <Select
                                 value={form.watch("severity")}
                                 onValueChange={(v) =>
@@ -235,14 +237,14 @@ export default function IncidentDialog({
                                 <SelectContent>
                                     {SEVERITY_OPTIONS.map((opt) => (
                                         <SelectItem key={opt.value} value={opt.value}>
-                                            {opt.label}
+                                            {t(opt.label)}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
                         <div className="space-y-2">
-                            <Label>Stato</Label>
+                            <Label>{t("incidentDialog.fields.status")}</Label>
                             <Select
                                 value={form.watch("status")}
                                 onValueChange={(v) =>
@@ -255,7 +257,7 @@ export default function IncidentDialog({
                                 <SelectContent>
                                     {STATUS_OPTIONS.map((opt) => (
                                         <SelectItem key={opt.value} value={opt.value}>
-                                            {opt.label}
+                                            {t(opt.label)}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -265,11 +267,11 @@ export default function IncidentDialog({
 
                     {/* Row 3: Description */}
                     <div className="space-y-2">
-                        <Label htmlFor="description">Descrizione</Label>
+                        <Label htmlFor="description">{t("incidentDialog.fields.description")}</Label>
                         <Textarea
                             id="description"
                             {...form.register("description")}
-                            placeholder="Descrizione dettagliata dell'incidente..."
+                            placeholder={t("incidentDialog.placeholders.description")}
                             rows={3}
                         />
                     </div>
@@ -277,7 +279,7 @@ export default function IncidentDialog({
                     {/* Row 4: People + Date */}
                     <div className="grid grid-cols-3 gap-3">
                         <div className="space-y-2">
-                            <Label htmlFor="reported_by">Segnalato da</Label>
+                            <Label htmlFor="reported_by">{t("incidentDialog.fields.reportedBy")}</Label>
                             <Input
                                 id="reported_by"
                                 {...form.register("reported_by")}
@@ -285,7 +287,7 @@ export default function IncidentDialog({
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="assigned_to">Assegnato a</Label>
+                            <Label htmlFor="assigned_to">{t("incidentDialog.fields.assignedTo")}</Label>
                             <Input
                                 id="assigned_to"
                                 {...form.register("assigned_to")}
@@ -293,7 +295,7 @@ export default function IncidentDialog({
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="detected_at">Rilevato il</Label>
+                            <Label htmlFor="detected_at">{t("incidentDialog.fields.detectedAt")}</Label>
                             <Input
                                 id="detected_at"
                                 type="datetime-local"
@@ -305,20 +307,20 @@ export default function IncidentDialog({
                     {/* Row 5: Impact */}
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
-                            <Label htmlFor="impact_description">Impatto</Label>
+                            <Label htmlFor="impact_description">{t("incidentDialog.fields.impact")}</Label>
                             <Textarea
                                 id="impact_description"
                                 {...form.register("impact_description")}
-                                placeholder="Descrizione dell'impatto..."
+                                placeholder={t("incidentDialog.placeholders.impact")}
                                 rows={2}
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="affected_assets">Asset Coinvolti</Label>
+                            <Label htmlFor="affected_assets">{t("incidentDialog.fields.affectedAssets")}</Label>
                             <Textarea
                                 id="affected_assets"
                                 {...form.register("affected_assets")}
-                                placeholder="Server web, DB clienti..."
+                                placeholder={t("incidentDialog.placeholders.affectedAssets")}
                                 rows={2}
                             />
                         </div>
@@ -327,20 +329,20 @@ export default function IncidentDialog({
                     {/* Row 6: Root cause + Corrective */}
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
-                            <Label htmlFor="root_cause">Causa Radice</Label>
+                            <Label htmlFor="root_cause">{t("incidentDialog.fields.rootCause")}</Label>
                             <Textarea
                                 id="root_cause"
                                 {...form.register("root_cause")}
-                                placeholder="Analisi della causa radice..."
+                                placeholder={t("incidentDialog.placeholders.rootCause")}
                                 rows={2}
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="corrective_actions">Azioni Correttive</Label>
+                            <Label htmlFor="corrective_actions">{t("incidentDialog.fields.correctiveActions")}</Label>
                             <Textarea
                                 id="corrective_actions"
                                 {...form.register("corrective_actions")}
-                                placeholder="Azioni intraprese per risolvere..."
+                                placeholder={t("incidentDialog.placeholders.correctiveActions")}
                                 rows={2}
                             />
                         </div>
@@ -349,20 +351,20 @@ export default function IncidentDialog({
                     {/* Row 7: Preventive + Lessons */}
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
-                            <Label htmlFor="preventive_actions">Azioni Preventive</Label>
+                            <Label htmlFor="preventive_actions">{t("incidentDialog.fields.preventiveActions")}</Label>
                             <Textarea
                                 id="preventive_actions"
                                 {...form.register("preventive_actions")}
-                                placeholder="Azioni per prevenire recidive..."
+                                placeholder={t("incidentDialog.placeholders.preventiveActions")}
                                 rows={2}
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="lessons_learned">Lessons Learned</Label>
+                            <Label htmlFor="lessons_learned">{t("incidentDialog.fields.lessonsLearned")}</Label>
                             <Textarea
                                 id="lessons_learned"
                                 {...form.register("lessons_learned")}
-                                placeholder="Cosa abbiamo imparato..."
+                                placeholder={t("incidentDialog.placeholders.lessonsLearned")}
                                 rows={2}
                             />
                         </div>
@@ -374,18 +376,18 @@ export default function IncidentDialog({
                             variant="outline"
                             onClick={() => onOpenChange(false)}
                         >
-                            Annulla
+                            {t("incidentDialog.cancel")}
                         </Button>
                         <Button type="submit" disabled={isLoading}>
                             {isLoading ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Salvataggio...
+                                    {t("incidentDialog.saving")}
                                 </>
                             ) : incident ? (
-                                "Aggiorna"
+                                t("incidentDialog.update")
                             ) : (
-                                "Crea Incidente"
+                                t("incidentDialog.create")
                             )}
                         </Button>
                     </DialogFooter>

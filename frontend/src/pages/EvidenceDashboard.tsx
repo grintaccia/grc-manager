@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react"
+import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { ControlEvidenceSummary, DashboardStats } from "@/types"
@@ -9,11 +10,12 @@ import { Button } from "@/components/ui/button"
 import { Search, FileCheck, FileX, ExternalLink, AlertTriangle, Clock } from "lucide-react"
 import { Link } from "react-router-dom"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 
 type EvidenceFilter = "all" | "has_evidence" | "no_evidence"
 
 export default function EvidenceDashboard() {
+    const { t } = useTranslation()
     const [domainFilter, setDomainFilter] = useState<string | null>(null)
     const [evidenceFilter, setEvidenceFilter] = useState<EvidenceFilter>("all")
     const [search, setSearch] = useState("")
@@ -82,20 +84,20 @@ export default function EvidenceDashboard() {
 
     function getIndicator(count: number) {
         if (count > 0)
-            return <span className="inline-block h-3 w-3 rounded-full bg-green-500" title="Has evidence" />
-        return <span className="inline-block h-3 w-3 rounded-full bg-red-500" title="No evidence" />
+            return <span className="inline-block h-3 w-3 rounded-full bg-green-500" title={t("evidenceDashboard.withEvidence")} />
+        return <span className="inline-block h-3 w-3 rounded-full bg-red-500" title={t("evidenceDashboard.withoutEvidence")} />
     }
 
     return (
         <div className="space-y-6">
             <div>
-                <h2 className="text-3xl font-bold tracking-tight">Evidence Completeness</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t("evidenceDashboard.title")}</h2>
                 <p className="text-muted-foreground">
-                    Track evidence coverage across all 93 Annex A controls
+                    {t("evidenceDashboard.subtitle")}
                 </p>
             </div>
 
-            <PageHelp content={pageHelp.evidence} pageKey="evidence" />
+            <PageHelp content={getPageHelp().evidence} pageKey="evidence" />
 
             {/* Summary Cards */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -111,7 +113,7 @@ export default function EvidenceDashboard() {
                         <CardContent>
                             <div className="text-2xl font-bold">{ds.percentage}%</div>
                             <p className="text-xs text-muted-foreground">
-                                {ds.withEvidence} of {ds.total} controls have evidence
+                                {t("evidenceDashboard.domainControlsWithEvidence", { withEvidence: ds.withEvidence, total: ds.total })}
                             </p>
                             {/* Mini bar */}
                             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
@@ -129,34 +131,34 @@ export default function EvidenceDashboard() {
             <div className="flex items-center gap-6 rounded-lg border p-4 flex-wrap">
                 <div className="flex items-center gap-2">
                     <FileCheck className="h-5 w-5 text-green-500" />
-                    <span className="text-sm font-medium">{stats.withEvidence} with evidence</span>
+                    <span className="text-sm font-medium">{t("evidenceDashboard.withEvidence", { count: stats.withEvidence })}</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <FileX className="h-5 w-5 text-red-500" />
-                    <span className="text-sm font-medium">{stats.withoutEvidence} without evidence</span>
+                    <span className="text-sm font-medium">{t("evidenceDashboard.withoutEvidence", { count: stats.withoutEvidence })}</span>
                 </div>
                 {dashboardStats && dashboardStats.total_evidence > 0 && (
                     <>
                         <div className="h-6 w-px bg-border" />
                         <div className="flex items-center gap-2">
-                            <span className="text-sm text-muted-foreground">{dashboardStats.total_evidence} evidence items</span>
+                            <span className="text-sm text-muted-foreground">{t("evidenceDashboard.totalEvidence", { count: dashboardStats.total_evidence })}</span>
                         </div>
                         {dashboardStats.expired_evidence > 0 && (
                             <div className="flex items-center gap-1.5">
                                 <AlertTriangle className="h-4 w-4 text-red-500" />
-                                <span className="text-sm font-medium text-red-600">{dashboardStats.expired_evidence} expired</span>
+                                <span className="text-sm font-medium text-red-600">{t("evidenceDashboard.expired", { count: dashboardStats.expired_evidence })}</span>
                             </div>
                         )}
                         {dashboardStats.expiring_evidence > 0 && (
                             <div className="flex items-center gap-1.5">
                                 <Clock className="h-4 w-4 text-yellow-500" />
-                                <span className="text-sm font-medium text-yellow-600">{dashboardStats.expiring_evidence} expiring soon</span>
+                                <span className="text-sm font-medium text-yellow-600">{t("evidenceDashboard.expiring", { count: dashboardStats.expiring_evidence })}</span>
                             </div>
                         )}
                     </>
                 )}
                 <div className="ml-auto text-sm text-muted-foreground">
-                    {stats.total} total controls
+                    {t("evidenceDashboard.totalControls", { count: stats.total })}
                 </div>
             </div>
 
@@ -165,7 +167,7 @@ export default function EvidenceDashboard() {
                 <div className="relative flex-1 max-w-sm">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
-                        placeholder="Search controls..."
+                        placeholder={t("evidenceDashboard.searchPlaceholder")}
                         className="pl-8"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -177,7 +179,7 @@ export default function EvidenceDashboard() {
                         className="cursor-pointer"
                         onClick={() => setEvidenceFilter("all")}
                     >
-                        All
+                        {t("evidenceDashboard.filterAll")}
                     </Badge>
                     <Badge
                         variant={evidenceFilter === "has_evidence" ? "default" : "outline"}
@@ -185,7 +187,7 @@ export default function EvidenceDashboard() {
                         onClick={() => setEvidenceFilter("has_evidence")}
                     >
                         <span className="inline-block h-2 w-2 rounded-full bg-green-500 mr-1" />
-                        Has Evidence
+                        {t("evidenceDashboard.filterWithEvidence")}
                     </Badge>
                     <Badge
                         variant={evidenceFilter === "no_evidence" ? "default" : "outline"}
@@ -193,7 +195,7 @@ export default function EvidenceDashboard() {
                         onClick={() => setEvidenceFilter("no_evidence")}
                     >
                         <span className="inline-block h-2 w-2 rounded-full bg-red-500 mr-1" />
-                        No Evidence
+                        {t("evidenceDashboard.filterWithoutEvidence")}
                     </Badge>
                 </div>
                 {(domainFilter || evidenceFilter !== "all" || search) && (
@@ -206,7 +208,7 @@ export default function EvidenceDashboard() {
                             setSearch("")
                         }}
                     >
-                        Clear filters
+                        {t("evidenceDashboard.clearFilters")}
                     </Button>
                 )}
             </div>
@@ -215,16 +217,16 @@ export default function EvidenceDashboard() {
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center justify-between">
-                        <span>Controls ({filtered.length})</span>
+                        <span>{t("evidenceDashboard.controlsCount", { count: filtered.length })}</span>
                         {domainFilter && (
                             <Badge variant="secondary">{domainFilter}</Badge>
                         )}
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    {isLoading && <div className="text-center py-8">Loading evidence data...</div>}
+                    {isLoading && <div className="text-center py-8">{t("evidenceDashboard.loading")}</div>}
                     {!isLoading && filtered.length === 0 && (
-                        <div className="text-center py-8 text-muted-foreground">No controls match the current filters.</div>
+                        <div className="text-center py-8 text-muted-foreground">{t("evidenceDashboard.noResults")}</div>
                     )}
                     <div className="space-y-1">
                         {filtered.map((control) => (
@@ -242,8 +244,8 @@ export default function EvidenceDashboard() {
                                 </Badge>
                                 <span className="text-sm text-muted-foreground w-24 text-right shrink-0">
                                     {control.evidence_count === 0
-                                        ? "No evidence"
-                                        : `${control.evidence_count} item${control.evidence_count > 1 ? "s" : ""}`
+                                        ? t("evidenceDashboard.noEvidence")
+                                        : t("evidenceDashboard.evidenceCount", { count: control.evidence_count })
                                     }
                                 </span>
                                 <Link to={`/controls/${control.control_id}`}>

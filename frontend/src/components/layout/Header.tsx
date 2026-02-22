@@ -1,4 +1,5 @@
 import { useAuth } from '@/hooks/useAuth';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ModeToggle } from '@/components/mode-toggle';
@@ -13,15 +14,14 @@ const roleBadgeVariant = (role: string) => {
     }
 }
 
-const roleLabel = (role: string) => {
-    switch (role) {
-        case 'ADMIN': return 'Admin'
-        case 'CONTRIBUTOR': return 'Contributor'
-        default: return 'Viewer'
-    }
+const roleKeys: Record<string, string> = {
+    ADMIN: 'header.roles.admin',
+    CONTRIBUTOR: 'header.roles.contributor',
+    VIEWER: 'header.roles.viewer',
 }
 
 export function Header() {
+    const { t } = useTranslation();
     const { user, logout } = useAuth();
 
     return (
@@ -37,11 +37,11 @@ export function Header() {
                         <User className="h-4 w-4" />
                         <span>{user.full_name || user.email}</span>
                         <Badge variant={roleBadgeVariant(user.role)} className="text-xs">
-                            {roleLabel(user.role)}
+                            {t(roleKeys[user.role] ?? 'header.roles.viewer')}
                         </Badge>
                     </div>
                 )}
-                <Button variant="ghost" size="icon" onClick={logout} title="Logout">
+                <Button variant="ghost" size="icon" onClick={logout} title={t('header.logout')}>
                     <LogOut className="h-4 w-4" />
                 </Button>
             </div>

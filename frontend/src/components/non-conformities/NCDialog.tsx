@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
+import { useTranslation } from 'react-i18next'
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import {
@@ -31,7 +32,7 @@ import {
 import { NonConformity } from "@/types"
 
 const formSchema = z.object({
-    title: z.string().min(2, "Title must be at least 2 characters."),
+    title: z.string().min(2, "Il titolo deve avere almeno 2 caratteri."),
     description: z.string().optional(),
     severity: z.enum(["MINOR", "MAJOR"]),
     status: z.enum(["OPEN", "INVESTIGATION", "ACTION_PLANNED", "ACTION_IMPLEMENTED", "VERIFIED", "CLOSED"]),
@@ -43,6 +44,20 @@ const formSchema = z.object({
     due_date: z.string().optional(),
 })
 
+const SEVERITY_OPTIONS = [
+    { value: "MINOR", label: "ncDialog.severityOptions.minor" },
+    { value: "MAJOR", label: "ncDialog.severityOptions.major" },
+]
+
+const STATUS_OPTIONS = [
+    { value: "OPEN", label: "ncDialog.statusOptions.open" },
+    { value: "INVESTIGATION", label: "ncDialog.statusOptions.investigation" },
+    { value: "ACTION_PLANNED", label: "ncDialog.statusOptions.actionPlanned" },
+    { value: "ACTION_IMPLEMENTED", label: "ncDialog.statusOptions.actionImplemented" },
+    { value: "VERIFIED", label: "ncDialog.statusOptions.verified" },
+    { value: "CLOSED", label: "ncDialog.statusOptions.closed" },
+]
+
 interface NCDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
@@ -52,6 +67,7 @@ interface NCDialogProps {
 }
 
 export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDialogProps) {
+    const { t } = useTranslation()
     const toDateInput = (v?: string) => {
         if (!v) return ""
         return v.slice(0, 10)
@@ -109,10 +125,10 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
             <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>
-                        {nc ? `Edit ${nc.nc_number}` : "New Non-Conformity"}
+                        {nc ? t("ncDialog.editTitle", { ncNumber: nc.nc_number }) : t("ncDialog.createTitle")}
                     </DialogTitle>
                     <DialogDescription>
-                        {nc ? "Update the non-conformity and CAPA details." : "Record a new non-conformity with corrective/preventive actions."}
+                        {nc ? t("ncDialog.editDescription") : t("ncDialog.createDescription")}
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -122,9 +138,9 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
                             name="title"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Title</FormLabel>
+                                    <FormLabel>{t("ncDialog.fields.title")}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Non-conformity title" {...field} />
+                                        <Input placeholder={t("ncDialog.placeholders.title")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -137,16 +153,17 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
                                 name="severity"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Severity</FormLabel>
+                                        <FormLabel>{t("ncDialog.fields.severity")}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select severity" />
+                                                    <SelectValue placeholder={t("ncDialog.placeholders.severity")} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="MINOR">Minor</SelectItem>
-                                                <SelectItem value="MAJOR">Major</SelectItem>
+                                                {SEVERITY_OPTIONS.map(opt => (
+                                                    <SelectItem key={opt.value} value={opt.value}>{t(opt.label)}</SelectItem>
+                                                ))}
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -158,20 +175,17 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
                                 name="status"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Status</FormLabel>
+                                        <FormLabel>{t("ncDialog.fields.status")}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select status" />
+                                                    <SelectValue placeholder={t("ncDialog.placeholders.status")} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="OPEN">Open</SelectItem>
-                                                <SelectItem value="INVESTIGATION">Investigation</SelectItem>
-                                                <SelectItem value="ACTION_PLANNED">Action Planned</SelectItem>
-                                                <SelectItem value="ACTION_IMPLEMENTED">Action Implemented</SelectItem>
-                                                <SelectItem value="VERIFIED">Verified</SelectItem>
-                                                <SelectItem value="CLOSED">Closed</SelectItem>
+                                                {STATUS_OPTIONS.map(opt => (
+                                                    <SelectItem key={opt.value} value={opt.value}>{t(opt.label)}</SelectItem>
+                                                ))}
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -185,9 +199,9 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
                             name="description"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Description</FormLabel>
+                                    <FormLabel>{t("ncDialog.fields.description")}</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder="Describe the non-conformity..." {...field} />
+                                        <Textarea placeholder={t("ncDialog.placeholders.description")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -200,9 +214,9 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
                                 name="responsible"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Responsible</FormLabel>
+                                        <FormLabel>{t("ncDialog.fields.responsible")}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="Assigned person" {...field} />
+                                            <Input placeholder={t("ncDialog.placeholders.responsible")} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -213,7 +227,7 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
                                 name="due_date"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Due Date</FormLabel>
+                                        <FormLabel>{t("ncDialog.fields.dueDate")}</FormLabel>
                                         <FormControl>
                                             <Input type="date" {...field} />
                                         </FormControl>
@@ -225,7 +239,7 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
 
                         {/* CAPA Section */}
                         <div className="border-t pt-4">
-                            <h4 className="text-sm font-semibold mb-3">Root Cause Analysis & CAPA</h4>
+                            <h4 className="text-sm font-semibold mb-3">{t("ncDialog.capaSection.title")}</h4>
 
                             <div className="space-y-4">
                                 <FormField
@@ -233,9 +247,9 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
                                     name="root_cause"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Root Cause</FormLabel>
+                                            <FormLabel>{t("ncDialog.fields.rootCause")}</FormLabel>
                                             <FormControl>
-                                                <Textarea placeholder="Identified root cause of the non-conformity..." {...field} />
+                                                <Textarea placeholder={t("ncDialog.placeholders.rootCause")} {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -246,9 +260,9 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
                                     name="corrective_action"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Corrective Action</FormLabel>
+                                            <FormLabel>{t("ncDialog.fields.correctiveAction")}</FormLabel>
                                             <FormControl>
-                                                <Textarea placeholder="Actions to correct the non-conformity..." {...field} />
+                                                <Textarea placeholder={t("ncDialog.placeholders.correctiveAction")} {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -259,9 +273,9 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
                                     name="preventive_action"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Preventive Action</FormLabel>
+                                            <FormLabel>{t("ncDialog.fields.preventiveAction")}</FormLabel>
                                             <FormControl>
-                                                <Textarea placeholder="Actions to prevent recurrence..." {...field} />
+                                                <Textarea placeholder={t("ncDialog.placeholders.preventiveAction")} {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -272,10 +286,10 @@ export function NCDialog({ open, onOpenChange, nc, onSubmit, isLoading }: NCDial
 
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                                Cancel
+                                {t("ncDialog.cancel")}
                             </Button>
                             <Button type="submit" disabled={isLoading}>
-                                {isLoading ? "Saving..." : "Save Non-Conformity"}
+                                {isLoading ? t("ncDialog.saving") : t("ncDialog.save")}
                             </Button>
                         </DialogFooter>
                     </form>

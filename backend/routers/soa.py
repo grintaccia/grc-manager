@@ -16,7 +16,10 @@ def _get_risk_count_map(db: Session) -> dict[str, int]:
     rows = db.execute(text(
         "SELECT elem AS control_id, COUNT(*)::int AS risk_count "
         "FROM risks, jsonb_array_elements_text("
-        "  COALESCE(controls_annex_a::jsonb, '[]'::jsonb)"
+        "  CASE WHEN controls_annex_a IS NOT NULL "
+        "       AND jsonb_typeof(controls_annex_a::jsonb) = 'array' "
+        "       THEN controls_annex_a::jsonb "
+        "       ELSE '[]'::jsonb END"
         ") AS elem "
         "GROUP BY elem"
     )).fetchall()
@@ -82,8 +85,8 @@ async def get_soa_stats(
     excluded = sum(1 for e in entries if not e.is_applicable)
     applicable = total - excluded
     
-    # Roughly count 'implemented' as those with implementation details
-    implemented = sum(1 for e in entries if e.is_applicable and e.implementation_details and len(e.implementation_details.strip()) > 10)
+    # Count 'implemented' as those with non-empty implementation details
+    implemented = sum(1 for e in entries if e.is_applicable and e.implementation_details and len(e.implementation_details.strip()) > 0)
     
     return {
         "total_controls": total,

@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from 'react-i18next'
 import { api } from "@/lib/api"
 import { ControlWithSoA, SoAStats } from "@/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -13,11 +14,12 @@ import { CheckCircle2, XCircle, FileSpreadsheet, FileText, Search, Info, Save, A
 import { useState, useCallback } from "react"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 import { HelpTooltip } from "@/components/help/HelpTooltip"
-import { tooltips } from "@/data/helpContent"
+import { getTooltips } from "@/data/helpContent"
 
 export default function SoA() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [search, setSearch] = useState("")
     const [selectedTheme, setSelectedTheme] = useState<string | null>(null)
@@ -53,10 +55,10 @@ export default function SoA() {
             queryClient.invalidateQueries({ queryKey: ["soa"] })
             queryClient.invalidateQueries({ queryKey: ["soa-stats"] })
             setEditingControl(null)
-            toast.success("SoA entry updated")
+            toast.success(t('soa.toast.updated'))
         },
         onError: () => {
-            toast.error("Failed to update SoA entry")
+            toast.error(t('soa.toast.updateError'))
         }
     })
 
@@ -81,7 +83,7 @@ export default function SoA() {
 
     const exportCsv = useCallback(() => {
         if (!controls?.length) {
-            toast.error("No data to export")
+            toast.error(t('soa.toast.noData'))
             return
         }
         const header = ["Control ID", "Title", "Domain", "Applicable", "Linked Risks", "Justification", "Implementation Details"]
@@ -104,7 +106,7 @@ export default function SoA() {
         link.download = `soa-export-${new Date().toISOString().slice(0, 10)}.csv`
         link.click()
         URL.revokeObjectURL(url)
-        toast.success("SoA exported successfully")
+        toast.success(t('soa.toast.csvExported'))
     }, [controls])
 
     const exportPdf = useCallback(async () => {
@@ -118,9 +120,9 @@ export default function SoA() {
             link.download = `soa-report-${new Date().toISOString().slice(0, 10)}.pdf`
             link.click()
             URL.revokeObjectURL(url)
-            toast.success("SoA PDF exported successfully")
+            toast.success(t('soa.toast.pdfExported'))
         } catch {
-            toast.error("Failed to export SoA PDF")
+            toast.error(t('soa.toast.pdfError'))
         } finally {
             setExportingPdf(false)
         }
@@ -135,33 +137,33 @@ export default function SoA() {
         return matchesSearch && matchesTheme
     })
 
-    if (isLoading) return <div className="p-8">Loading SoA Matrix...</div>
+    if (isLoading) return <div className="p-8">{t('soa.loading')}</div>
 
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
                 <div>
-                    <h2 className="text-3xl font-bold tracking-tight">Statement of Applicability</h2>
-                    <p className="text-muted-foreground">Manage ISO 27001:2022 Annex A controls applicability and justifications.</p>
+                    <h2 className="text-3xl font-bold tracking-tight">{t('soa.title')}</h2>
+                    <p className="text-muted-foreground">{t('soa.subtitle')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Button variant="outline" className="flex items-center gap-2" onClick={exportPdf} disabled={exportingPdf}>
                         {exportingPdf ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-                        Export PDF
+                        {t('soa.exportPdf')}
                     </Button>
                     <Button variant="outline" className="flex items-center gap-2" onClick={exportCsv}>
-                        <FileSpreadsheet className="h-4 w-4" /> Export CSV
+                        <FileSpreadsheet className="h-4 w-4" /> {t('soa.exportCsv')}
                     </Button>
                 </div>
             </div>
 
-            <PageHelp content={pageHelp.soa} pageKey="soa" />
+            <PageHelp content={getPageHelp().soa} pageKey="soa" />
 
             {/* SoA Stats */}
             <div className="grid gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Controls</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('soa.stats.totalControls')}</CardTitle>
                         <Info className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -170,7 +172,7 @@ export default function SoA() {
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Applicable</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('soa.stats.applicable')}</CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-green-500" />
                     </CardHeader>
                     <CardContent>
@@ -179,7 +181,7 @@ export default function SoA() {
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Excluded</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('soa.stats.excluded')}</CardTitle>
                         <XCircle className="h-4 w-4 text-red-500" />
                     </CardHeader>
                     <CardContent>
@@ -188,7 +190,7 @@ export default function SoA() {
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Implemented</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('soa.stats.implemented')}</CardTitle>
                         <div className="h-2 w-full bg-accent rounded-full mt-2">
                             <div
                                 className="h-full bg-primary rounded-full"
@@ -198,7 +200,7 @@ export default function SoA() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{stats?.implemented_count || 0}</div>
-                        <p className="text-xs text-muted-foreground">Detailed implementation records</p>
+                        <p className="text-xs text-muted-foreground">{t('soa.stats.implementedDesc')}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -210,7 +212,7 @@ export default function SoA() {
                         <div className="relative flex-1">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
-                                placeholder="Search controls (e.g. A.5.1 or 'Policy')"
+                                placeholder={t('soa.searchPlaceholder')}
                                 className="pl-9 bg-background"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -222,7 +224,7 @@ export default function SoA() {
                                 size="sm"
                                 onClick={() => setSelectedTheme(null)}
                             >
-                                All Themes
+                                {t('soa.allThemes')}
                             </Button>
                             {themes.map(theme => (
                                 <Button
@@ -244,16 +246,16 @@ export default function SoA() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-[100px]">ID</TableHead>
-                                <TableHead>Control Title</TableHead>
+                                <TableHead className="w-[100px]">{t('soa.table.id')}</TableHead>
+                                <TableHead>{t('soa.table.controlTitle')}</TableHead>
                                 <TableHead>
-                                    <span className="inline-flex items-center gap-1">Status <HelpTooltip text={tooltips['soa.applicable'].text} /></span>
+                                    <span className="inline-flex items-center gap-1">{t('soa.table.status')} <HelpTooltip text={getTooltips()['soa.applicable'].text} /></span>
                                 </TableHead>
-                                <TableHead className="text-center">Risks</TableHead>
+                                <TableHead className="text-center">{t('soa.table.risks')}</TableHead>
                                 <TableHead>
-                                    <span className="inline-flex items-center gap-1">Implementation <HelpTooltip text={tooltips['soa.implementation'].text} /></span>
+                                    <span className="inline-flex items-center gap-1">{t('soa.table.implementation')} <HelpTooltip text={getTooltips()['soa.implementation'].text} /></span>
                                 </TableHead>
-                                <TableHead className="text-right">Action</TableHead>
+                                <TableHead className="text-right">{t('soa.table.action')}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -266,9 +268,9 @@ export default function SoA() {
                                     </TableCell>
                                     <TableCell>
                                         {control.soa_entry?.is_applicable === false ? (
-                                            <Badge variant="destructive">Excluded</Badge>
+                                             <Badge variant="destructive">{t('soa.excluded')}</Badge>
                                         ) : (
-                                            <Badge className="bg-green-500 hover:bg-green-600">Applicable</Badge>
+                                             <Badge className="bg-green-500 hover:bg-green-600">{t('soa.applicable')}</Badge>
                                         )}
                                     </TableCell>
                                     <TableCell className="text-center">
@@ -283,14 +285,14 @@ export default function SoA() {
                                     </TableCell>
                                     <TableCell>
                                         {control.soa_entry?.implementation_details ? (
-                                            <Badge variant="outline" className="text-xs border-primary/30 text-primary">Documented</Badge>
+                                            <Badge variant="outline" className="text-xs border-primary/30 text-primary">{t('soa.documented')}</Badge>
                                         ) : (
-                                            <Badge variant="outline" className="text-xs text-muted-foreground border-dashed">Draft</Badge>
+                                            <Badge variant="outline" className="text-xs text-muted-foreground border-dashed">{t('soa.draft')}</Badge>
                                         )}
                                     </TableCell>
                                     <TableCell className="text-right">
                                         <Button variant="ghost" size="sm" onClick={() => handleEdit(control)}>
-                                            Edit Details
+                                            {t('soa.editDetails')}
                                         </Button>
                                     </TableCell>
                                 </TableRow>
@@ -320,15 +322,15 @@ export default function SoA() {
                                 className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                             />
                             <Label htmlFor="applicable" className="text-sm font-medium leading-none cursor-pointer">
-                                This control is applicable to the organization
+                                {t('soa.dialog.applicableLabel')}
                             </Label>
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="justification">Justification (Required for exclusions)</Label>
+                            <Label htmlFor="justification">{t('soa.dialog.justificationLabel')}</Label>
                             <Textarea
                                 id="justification"
-                                placeholder="Explain why this control is applicable or why it has been excluded from the scope."
+                                placeholder={t('soa.dialog.justificationPlaceholder')}
                                 value={justification}
                                 onChange={(e) => setJustification(e.target.value)}
                                 className="min-h-[80px]"
@@ -336,10 +338,10 @@ export default function SoA() {
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="implementation">Implementation Details</Label>
+                            <Label htmlFor="implementation">{t('soa.dialog.implementationLabel')}</Label>
                             <Textarea
                                 id="implementation"
-                                placeholder="Describe how the organization implements this control (policies, tools, processes)."
+                                placeholder={t('soa.dialog.implementationPlaceholder')}
                                 value={implementationDetails}
                                 onChange={(e) => setImplementationDetails(e.target.value)}
                                 className="min-h-[120px]"
@@ -347,19 +349,19 @@ export default function SoA() {
                         </div>
 
                         <div className="text-xs text-muted-foreground italic border-t pt-4">
-                            <strong>Requirement:</strong> {editingControl?.description}
+                            <strong>{t('soa.dialog.requirement')}</strong> {editingControl?.description}
                         </div>
                     </div>
 
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setEditingControl(null)}>Cancel</Button>
+                        <Button variant="outline" onClick={() => setEditingControl(null)}>{t('common.actions.cancel')}</Button>
                         <Button
                             onClick={handleSave}
                             disabled={updateMutation.isPending}
                             className="gap-2"
                         >
                             <Save className="h-4 w-4" />
-                            {updateMutation.isPending ? "Saving..." : "Save Changes"}
+                            {updateMutation.isPending ? t('common.states.saving') : t('soa.dialog.saveChanges')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

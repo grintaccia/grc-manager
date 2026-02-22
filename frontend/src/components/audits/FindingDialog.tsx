@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react"
 import { useForm } from "react-hook-form"
 import { useQuery } from "@tanstack/react-query"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useTranslation } from "react-i18next"
 import * as z from "zod"
 import {
     Dialog,
@@ -36,7 +37,7 @@ import { Search, Shield } from "lucide-react"
 
 const formSchema = z.object({
     finding_type: z.enum(["OBSERVATION", "MINOR_NC", "MAJOR_NC", "OPPORTUNITY"]),
-    title: z.string().min(2, "Title must be at least 2 characters."),
+    title: z.string().min(2, "Il titolo deve avere almeno 2 caratteri."),
     description: z.string().optional(),
     control_id: z.string().optional(),
     evidence_ref: z.string().optional(),
@@ -54,6 +55,7 @@ interface FindingDialogProps {
 }
 
 export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, isLoading }: FindingDialogProps) {
+    const { t } = useTranslation()
     const [controlSearch, setControlSearch] = useState("")
 
     const toDateInput = (v?: string) => {
@@ -129,9 +131,9 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>{finding ? "Edit Finding" : "Add Finding"}</DialogTitle>
+                    <DialogTitle>{finding ? t("findingDialog.editTitle") : t("findingDialog.addTitle")}</DialogTitle>
                     <DialogDescription>
-                        {finding ? "Update the audit finding." : "Record a new finding from this audit."}
+                        {finding ? t("findingDialog.editDescription") : t("findingDialog.addDescription")}
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -141,9 +143,9 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
                             name="title"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Title</FormLabel>
+                                    <FormLabel>{t("findingDialog.labels.title")}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Finding title" {...field} />
+                                        <Input placeholder={t("findingDialog.placeholders.title")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -156,18 +158,18 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
                                 name="finding_type"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Type</FormLabel>
+                                        <FormLabel>{t("findingDialog.labels.type")}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select type" />
+                                                    <SelectValue placeholder={t("findingDialog.placeholders.type")} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="OBSERVATION">Observation</SelectItem>
-                                                <SelectItem value="MINOR_NC">Minor NC</SelectItem>
-                                                <SelectItem value="MAJOR_NC">Major NC</SelectItem>
-                                                <SelectItem value="OPPORTUNITY">Opportunity</SelectItem>
+                                                <SelectItem value="OBSERVATION">{t("findingDialog.types.observation")}</SelectItem>
+                                                <SelectItem value="MINOR_NC">{t("findingDialog.types.minorNc")}</SelectItem>
+                                                <SelectItem value="MAJOR_NC">{t("findingDialog.types.majorNc")}</SelectItem>
+                                                <SelectItem value="OPPORTUNITY">{t("findingDialog.types.opportunity")}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -179,17 +181,17 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
                                 name="status"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Status</FormLabel>
+                                        <FormLabel>{t("findingDialog.labels.status")}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select status" />
+                                                    <SelectValue placeholder={t("findingDialog.placeholders.status")} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="OPEN">Open</SelectItem>
-                                                <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                                                <SelectItem value="CLOSED">Closed</SelectItem>
+                                                <SelectItem value="OPEN">{t("findingDialog.statuses.open")}</SelectItem>
+                                                <SelectItem value="IN_PROGRESS">{t("findingDialog.statuses.inProgress")}</SelectItem>
+                                                <SelectItem value="CLOSED">{t("findingDialog.statuses.closed")}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -203,9 +205,9 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
                             name="description"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Description</FormLabel>
+                                    <FormLabel>{t("findingDialog.labels.description")}</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder="Details of the finding..." {...field} />
+                                        <Textarea placeholder={t("findingDialog.placeholders.description")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -216,7 +218,7 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
                         <div className="space-y-2">
                             <FormLabel className="flex items-center gap-2">
                                 <Shield className="h-4 w-4" />
-                                Linked Control
+                                {t("findingDialog.labels.control")}
                             </FormLabel>
                             {selectedControl && (
                                 <div className="flex items-center gap-2 p-2 bg-muted/50 rounded-md">
@@ -231,14 +233,14 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
                                         className="ml-auto h-6 px-2"
                                         onClick={() => form.setValue("control_id", "", { shouldDirty: true })}
                                     >
-                                        Clear
+                                        {t("findingDialog.removeControl")}
                                     </Button>
                                 </div>
                             )}
                             <div className="relative">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
-                                    placeholder="Search controls (e.g. A.5.1)"
+                                    placeholder={t("findingDialog.placeholders.control")}
                                     className="pl-9"
                                     value={controlSearch}
                                     onChange={(e) => setControlSearch(e.target.value)}
@@ -247,7 +249,7 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
                             <div className="border rounded-md max-h-[120px] overflow-y-auto">
                                 {filteredControls.length === 0 ? (
                                     <div className="p-3 text-sm text-muted-foreground text-center">
-                                        {controls ? "No controls match" : "Loading..."}
+                                        {controls ? t("findingDialog.noControlsFound") : t("findingDialog.loadingControls")}
                                     </div>
                                 ) : (
                                     filteredControls.map(ctrl => {
@@ -273,9 +275,9 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
                             name="evidence_ref"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Evidence Reference</FormLabel>
+                                    <FormLabel>{t("findingDialog.labels.evidenceRef")}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Reference to supporting evidence" {...field} />
+                                        <Input placeholder={t("findingDialog.placeholders.evidenceRef")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -287,7 +289,7 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
                             name="due_date"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Due Date</FormLabel>
+                                    <FormLabel>{t("findingDialog.labels.dueDate")}</FormLabel>
                                     <FormControl>
                                         <Input type="date" {...field} />
                                     </FormControl>
@@ -298,10 +300,10 @@ export function FindingDialog({ open, onOpenChange, auditId, finding, onSubmit, 
 
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                                Cancel
+                                {t("common.actions.cancel")}
                             </Button>
                             <Button type="submit" disabled={isLoading}>
-                                {isLoading ? "Saving..." : "Save Finding"}
+                                {isLoading ? t("common.states.saving") : t("findingDialog.saveFinding")}
                             </Button>
                         </DialogFooter>
                     </form>

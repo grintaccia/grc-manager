@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -30,33 +31,33 @@ import {
 import { Loader2 } from "lucide-react"
 
 const CATEGORY_OPTIONS: { value: BCPCategory; label: string }[] = [
-    { value: "NATURAL_DISASTER", label: "Disastro Naturale" },
-    { value: "CYBER_ATTACK", label: "Attacco Informatico" },
-    { value: "INFRASTRUCTURE_FAILURE", label: "Guasto Infrastruttura" },
-    { value: "HUMAN_ERROR", label: "Errore Umano" },
-    { value: "SUPPLY_CHAIN", label: "Supply Chain" },
-    { value: "PANDEMIC", label: "Pandemia" },
-    { value: "OTHER", label: "Altro" },
+    { value: "NATURAL_DISASTER", label: "bcpDialog.categoryOptions.naturalDisaster" },
+    { value: "CYBER_ATTACK", label: "bcpDialog.categoryOptions.cyberAttack" },
+    { value: "INFRASTRUCTURE_FAILURE", label: "bcpDialog.categoryOptions.infrastructureFailure" },
+    { value: "HUMAN_ERROR", label: "bcpDialog.categoryOptions.humanError" },
+    { value: "SUPPLY_CHAIN", label: "bcpDialog.categoryOptions.supplyChain" },
+    { value: "PANDEMIC", label: "bcpDialog.categoryOptions.pandemic" },
+    { value: "OTHER", label: "bcpDialog.categoryOptions.other" },
 ]
 
 const PRIORITY_OPTIONS: { value: BCPPriority; label: string }[] = [
-    { value: "LOW", label: "Basso" },
-    { value: "MEDIUM", label: "Medio" },
-    { value: "HIGH", label: "Alto" },
-    { value: "CRITICAL", label: "Critico" },
+    { value: "LOW", label: "bcpDialog.priorityOptions.low" },
+    { value: "MEDIUM", label: "bcpDialog.priorityOptions.medium" },
+    { value: "HIGH", label: "bcpDialog.priorityOptions.high" },
+    { value: "CRITICAL", label: "bcpDialog.priorityOptions.critical" },
 ]
 
 const STATUS_OPTIONS: { value: BCPStatus; label: string }[] = [
-    { value: "DRAFT", label: "Bozza" },
-    { value: "APPROVED", label: "Approvato" },
-    { value: "TESTED", label: "Testato" },
-    { value: "NEEDS_REVIEW", label: "Da Revisionare" },
+    { value: "DRAFT", label: "bcpDialog.statusOptions.draft" },
+    { value: "APPROVED", label: "bcpDialog.statusOptions.approved" },
+    { value: "TESTED", label: "bcpDialog.statusOptions.tested" },
+    { value: "NEEDS_REVIEW", label: "bcpDialog.statusOptions.needsReview" },
 ]
 
 const TEST_RESULT_OPTIONS: { value: BCPTestResult; label: string }[] = [
-    { value: "PASSED", label: "Superato" },
-    { value: "PARTIAL", label: "Parziale" },
-    { value: "FAILED", label: "Fallito" },
+    { value: "PASSED", label: "bcpDialog.testResultOptions.passed" },
+    { value: "PARTIAL", label: "bcpDialog.testResultOptions.partial" },
+    { value: "FAILED", label: "bcpDialog.testResultOptions.failed" },
 ]
 
 const scenarioSchema = z.object({
@@ -102,6 +103,7 @@ export default function BCPScenarioDialog({
     onSubmit,
     isLoading,
 }: BCPScenarioDialogProps) {
+    const { t } = useTranslation()
     const form = useForm<ScenarioFormData>({
         resolver: zodResolver(scenarioSchema),
         defaultValues: {
@@ -194,8 +196,8 @@ export default function BCPScenarioDialog({
                 <DialogHeader>
                     <DialogTitle>
                         {isEditing
-                            ? `Modifica ${scenario.scenario_number}`
-                            : "Nuovo Scenario BCP"}
+                            ? t("bcpDialog.editTitle", { number: scenario.scenario_number })
+                            : t("bcpDialog.newTitle")}
                     </DialogTitle>
                 </DialogHeader>
                 <form
@@ -204,10 +206,10 @@ export default function BCPScenarioDialog({
                 >
                     {/* Row 1: Name */}
                     <div className="space-y-2">
-                        <Label htmlFor="name">Nome Scenario *</Label>
+                        <Label htmlFor="name">{t("bcpDialog.labels.name")}</Label>
                         <Input
                             id="name"
-                            placeholder="es. Guasto Server Room"
+                            placeholder={t("bcpDialog.placeholders.name")}
                             {...form.register("name")}
                         />
                         {form.formState.errors.name && (
@@ -220,7 +222,7 @@ export default function BCPScenarioDialog({
                     {/* Row 2: Category + Priority + Status */}
                     <div className="grid grid-cols-3 gap-4">
                         <div className="space-y-2">
-                            <Label>Categoria</Label>
+                            <Label>{t("bcpDialog.labels.category")}</Label>
                             <Select
                                 value={form.watch("category")}
                                 onValueChange={(v) =>
@@ -233,14 +235,14 @@ export default function BCPScenarioDialog({
                                 <SelectContent>
                                     {CATEGORY_OPTIONS.map((o) => (
                                         <SelectItem key={o.value} value={o.value}>
-                                            {o.label}
+                                            {t(o.label)}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
                         <div className="space-y-2">
-                            <Label>Priorita'</Label>
+                            <Label>{t("bcpDialog.labels.priority")}</Label>
                             <Select
                                 value={form.watch("priority")}
                                 onValueChange={(v) =>
@@ -253,14 +255,14 @@ export default function BCPScenarioDialog({
                                 <SelectContent>
                                     {PRIORITY_OPTIONS.map((o) => (
                                         <SelectItem key={o.value} value={o.value}>
-                                            {o.label}
+                                            {t(o.label)}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
                         <div className="space-y-2">
-                            <Label>Stato</Label>
+                            <Label>{t("bcpDialog.labels.status")}</Label>
                             <Select
                                 value={form.watch("status")}
                                 onValueChange={(v) =>
@@ -273,7 +275,7 @@ export default function BCPScenarioDialog({
                                 <SelectContent>
                                     {STATUS_OPTIONS.map((o) => (
                                         <SelectItem key={o.value} value={o.value}>
-                                            {o.label}
+                                            {t(o.label)}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -283,10 +285,10 @@ export default function BCPScenarioDialog({
 
                     {/* Row 3: Description */}
                     <div className="space-y-2">
-                        <Label htmlFor="description">Descrizione</Label>
+                        <Label htmlFor="description">{t("bcpDialog.labels.description")}</Label>
                         <Textarea
                             id="description"
-                            placeholder="Descrizione dello scenario..."
+                            placeholder={t("bcpDialog.placeholders.description")}
                             rows={2}
                             {...form.register("description")}
                         />
@@ -295,30 +297,30 @@ export default function BCPScenarioDialog({
                     {/* Row 4: RTO + RPO + Responsible */}
                     <div className="grid grid-cols-3 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="rto_hours">RTO (ore)</Label>
+                            <Label htmlFor="rto_hours">{t("bcpDialog.labels.rtoHours")}</Label>
                             <Input
                                 id="rto_hours"
                                 type="number"
                                 min={0}
-                                placeholder="es. 4"
+                                placeholder={t("bcpDialog.placeholders.rtoHours")}
                                 {...form.register("rto_hours")}
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="rpo_hours">RPO (ore)</Label>
+                            <Label htmlFor="rpo_hours">{t("bcpDialog.labels.rpoHours")}</Label>
                             <Input
                                 id="rpo_hours"
                                 type="number"
                                 min={0}
-                                placeholder="es. 24"
+                                placeholder={t("bcpDialog.placeholders.rpoHours")}
                                 {...form.register("rpo_hours")}
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="responsible">Responsabile</Label>
+                            <Label htmlFor="responsible">{t("bcpDialog.labels.responsible")}</Label>
                             <Input
                                 id="responsible"
-                                placeholder="es. IT Manager"
+                                placeholder={t("bcpDialog.placeholders.responsible")}
                                 {...form.register("responsible")}
                             />
                         </div>
@@ -326,10 +328,10 @@ export default function BCPScenarioDialog({
 
                     {/* Row 5: Affected processes */}
                     <div className="space-y-2">
-                        <Label htmlFor="affected_processes">Processi Coinvolti</Label>
+                        <Label htmlFor="affected_processes">{t("bcpDialog.labels.affectedProcesses")}</Label>
                         <Textarea
                             id="affected_processes"
-                            placeholder="es. Email, ERP, File sharing"
+                            placeholder={t("bcpDialog.placeholders.affectedProcesses")}
                             rows={2}
                             {...form.register("affected_processes")}
                         />
@@ -337,10 +339,10 @@ export default function BCPScenarioDialog({
 
                     {/* Row 6: Recovery strategy */}
                     <div className="space-y-2">
-                        <Label htmlFor="recovery_strategy">Strategia di Ripristino</Label>
+                        <Label htmlFor="recovery_strategy">{t("bcpDialog.labels.recoveryStrategy")}</Label>
                         <Textarea
                             id="recovery_strategy"
-                            placeholder="Descrivere la strategia di ripristino..."
+                            placeholder={t("bcpDialog.placeholders.recoveryStrategy")}
                             rows={3}
                             {...form.register("recovery_strategy")}
                         />
@@ -348,10 +350,10 @@ export default function BCPScenarioDialog({
 
                     {/* Row 7: Resources needed */}
                     <div className="space-y-2">
-                        <Label htmlFor="resources_needed">Risorse Necessarie</Label>
+                        <Label htmlFor="resources_needed">{t("bcpDialog.labels.resourcesNeeded")}</Label>
                         <Textarea
                             id="resources_needed"
-                            placeholder="es. Backup offline, team IT, comunicazione legale"
+                            placeholder={t("bcpDialog.placeholders.resourcesNeeded")}
                             rows={2}
                             {...form.register("resources_needed")}
                         />
@@ -360,7 +362,7 @@ export default function BCPScenarioDialog({
                     {/* Row 8: Testing section */}
                     <div className="grid grid-cols-3 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="next_test_date">Prossimo Test</Label>
+                            <Label htmlFor="next_test_date">{t("bcpDialog.labels.nextTestDate")}</Label>
                             <Input
                                 id="next_test_date"
                                 type="date"
@@ -368,7 +370,7 @@ export default function BCPScenarioDialog({
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label>Esito Ultimo Test</Label>
+                            <Label>{t("bcpDialog.labels.testResult")}</Label>
                             <Select
                                 value={form.watch("test_result") || ""}
                                 onValueChange={(v) =>
@@ -376,22 +378,22 @@ export default function BCPScenarioDialog({
                                 }
                             >
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Nessun test" />
+                                    <SelectValue placeholder={t("bcpDialog.placeholders.testResult")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {TEST_RESULT_OPTIONS.map((o) => (
                                         <SelectItem key={o.value} value={o.value}>
-                                            {o.label}
+                                            {t(o.label)}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="test_notes">Note Test</Label>
+                            <Label htmlFor="test_notes">{t("bcpDialog.labels.testNotes")}</Label>
                             <Input
                                 id="test_notes"
-                                placeholder="Note sul test..."
+                                placeholder={t("bcpDialog.placeholders.testNotes")}
                                 {...form.register("test_notes")}
                             />
                         </div>
@@ -403,13 +405,13 @@ export default function BCPScenarioDialog({
                             variant="outline"
                             onClick={() => onOpenChange(false)}
                         >
-                            Annulla
+                            {t("bcpDialog.buttons.cancel")}
                         </Button>
                         <Button type="submit" disabled={isLoading}>
                             {isLoading && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
-                            {isEditing ? "Salva Modifiche" : "Crea Scenario"}
+                            {isEditing ? t("bcpDialog.buttons.save") : t("bcpDialog.buttons.create")}
                         </Button>
                     </DialogFooter>
                 </form>

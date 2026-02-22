@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import { api } from "@/lib/api"
 import { AuditSummary, AuditStatus } from "@/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -13,23 +14,24 @@ import { format } from "date-fns"
 import { AuditDialog } from "@/components/audits/AuditDialog"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 
 const ALL_STATUSES: AuditStatus[] = ["PLANNED", "IN_PROGRESS", "COMPLETED", "CLOSED"]
 
 const statusConfig: Record<AuditStatus, { label: string; color: string }> = {
-    PLANNED: { label: "Planned", color: "bg-blue-500" },
-    IN_PROGRESS: { label: "In Progress", color: "bg-yellow-500" },
-    COMPLETED: { label: "Completed", color: "bg-green-500" },
-    CLOSED: { label: "Closed", color: "bg-gray-500" },
+    PLANNED: { label: "audits.statusLabels.planned", color: "bg-blue-500" },
+    IN_PROGRESS: { label: "audits.statusLabels.inProgress", color: "bg-yellow-500" },
+    COMPLETED: { label: "audits.statusLabels.completed", color: "bg-green-500" },
+    CLOSED: { label: "audits.statusLabels.closed", color: "bg-gray-500" },
 }
 
 const typeConfig: Record<string, { label: string; color: string }> = {
-    INTERNAL: { label: "Internal", color: "bg-indigo-500" },
-    EXTERNAL: { label: "External", color: "bg-purple-500" },
+    INTERNAL: { label: "audits.typeLabels.internal", color: "bg-indigo-500" },
+    EXTERNAL: { label: "audits.typeLabels.external", color: "bg-purple-500" },
 }
 
 export default function Audits() {
+    const { t } = useTranslation()
     const navigate = useNavigate()
     const queryClient = useQueryClient()
     const [statusFilter, setStatusFilter] = useState<AuditStatus | null>(null)
@@ -58,10 +60,10 @@ export default function Audits() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["audits"] })
             setDialogOpen(false)
-            toast.success("Audit created successfully")
+            toast.success(t("audits.toast.created"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to create audit")
+            toast.error(error.response?.data?.detail || t("audits.toast.createError"))
         }
     })
 
@@ -73,10 +75,10 @@ export default function Audits() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["audits"] })
             setDialogOpen(false)
-            toast.success("Audit updated successfully")
+            toast.success(t("audits.toast.updated"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to update audit")
+            toast.error(error.response?.data?.detail || t("audits.toast.updateError"))
         }
     })
 
@@ -87,10 +89,10 @@ export default function Audits() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["audits"] })
             setAuditToDelete(null)
-            toast.success("Audit deleted successfully")
+            toast.success(t("audits.toast.deleted"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to delete audit")
+            toast.error(error.response?.data?.detail || t("audits.toast.deleteError"))
             setAuditToDelete(null)
         }
     })
@@ -137,60 +139,60 @@ export default function Audits() {
     const inProgressCount = allAudits?.filter(a => a.status === "IN_PROGRESS").length || 0
     const totalFindings = allAudits?.reduce((sum, a) => sum + a.finding_count, 0) || 0
 
-    if (isLoading) return <div className="p-8">Loading audits...</div>
+    if (isLoading) return <div className="p-8">{t("audits.loading")}</div>
 
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h2 className="text-3xl font-bold tracking-tight">Audit Programme</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t("audits.title")}</h2>
                 <Button onClick={openCreateDialog}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Plan Audit
+                    {t("audits.planAudit")}
                 </Button>
             </div>
 
-            <PageHelp content={pageHelp.audits} pageKey="audits" />
+            <PageHelp content={getPageHelp().audits} pageKey="audits" />
 
             {/* KPI Cards */}
             <div className="grid gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Audits</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("audits.kpi.total")}</CardTitle>
                         <ClipboardCheck className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{totalAudits}</div>
-                        <p className="text-xs text-muted-foreground">In the audit programme</p>
+                        <p className="text-xs text-muted-foreground">{t("audits.kpi.totalDesc")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Planned</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("audits.kpi.planned")}</CardTitle>
                         <Calendar className="h-4 w-4 text-blue-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{plannedCount}</div>
-                        <p className="text-xs text-muted-foreground">Upcoming audits</p>
+                        <p className="text-xs text-muted-foreground">{t("audits.kpi.plannedDesc")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">In Progress</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("audits.kpi.inProgress")}</CardTitle>
                         <SearchIcon className="h-4 w-4 text-yellow-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{inProgressCount}</div>
-                        <p className="text-xs text-muted-foreground">Active audits</p>
+                        <p className="text-xs text-muted-foreground">{t("audits.kpi.inProgressDesc")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Findings</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("audits.kpi.findings")}</CardTitle>
                         <AlertTriangle className="h-4 w-4 text-orange-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{totalFindings}</div>
-                        <p className="text-xs text-muted-foreground">Across all audits</p>
+                        <p className="text-xs text-muted-foreground">{t("audits.kpi.findingsDesc")}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -202,7 +204,7 @@ export default function Audits() {
                     className="cursor-pointer"
                     onClick={() => setStatusFilter(null)}
                 >
-                    All
+                    {t("audits.filterAll")}
                 </Badge>
                 {ALL_STATUSES.map(status => (
                     <Badge
@@ -211,7 +213,7 @@ export default function Audits() {
                         className="cursor-pointer"
                         onClick={() => setStatusFilter(statusFilter === status ? null : status)}
                     >
-                        {statusConfig[status].label}
+                        {t(statusConfig[status].label)}
                     </Badge>
                 ))}
             </div>
@@ -219,19 +221,19 @@ export default function Audits() {
             {/* Audit Table */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Audit Register</CardTitle>
+                    <CardTitle>{t("audits.registry")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Title</TableHead>
-                                <TableHead>Type</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Lead Auditor</TableHead>
-                                <TableHead>Planned Period</TableHead>
-                                <TableHead>Findings</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead>{t("audits.table.title")}</TableHead>
+                                <TableHead>{t("audits.table.type")}</TableHead>
+                                <TableHead>{t("audits.table.status")}</TableHead>
+                                <TableHead>{t("audits.table.leadAuditor")}</TableHead>
+                                <TableHead>{t("audits.table.plannedPeriod")}</TableHead>
+                                <TableHead>{t("audits.table.findings")}</TableHead>
+                                <TableHead className="text-right">{t("audits.table.actions")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -249,12 +251,12 @@ export default function Audits() {
                                     </TableCell>
                                     <TableCell>
                                         <Badge className={`${typeConfig[audit.audit_type]?.color || "bg-gray-500"} text-white border-0 text-[10px]`}>
-                                            {typeConfig[audit.audit_type]?.label || audit.audit_type}
+                                            {t(typeConfig[audit.audit_type]?.label || audit.audit_type)}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>
                                         <Badge className={`${statusConfig[audit.status]?.color || "bg-gray-500"} text-white border-0 text-[10px]`}>
-                                            {statusConfig[audit.status]?.label || audit.status}
+                                            {t(statusConfig[audit.status]?.label || audit.status)}
                                         </Badge>
                                     </TableCell>
                                     <TableCell className="text-sm text-muted-foreground">
@@ -263,11 +265,11 @@ export default function Audits() {
                                     <TableCell>
                                         <div className="text-xs text-muted-foreground">
                                             {audit.planned_start
-                                                ? format(new Date(audit.planned_start), "MMM d, yyyy")
+                                                ? format(new Date(audit.planned_start), "dd/MM/yyyy")
                                                 : "—"}
                                             {" — "}
                                             {audit.planned_end
-                                                ? format(new Date(audit.planned_end), "MMM d, yyyy")
+                                                ? format(new Date(audit.planned_end), "dd/MM/yyyy")
                                                 : "—"}
                                         </div>
                                     </TableCell>
@@ -304,7 +306,7 @@ export default function Audits() {
                             {(!audits || audits.length === 0) && (
                                 <TableRow>
                                     <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
-                                        No audits found. Plan your first audit to get started.
+                                        {t("audits.noResults")}
                                     </TableCell>
                                 </TableRow>
                             )}
@@ -327,17 +329,17 @@ export default function Audits() {
                 <Dialog open={auditToDelete !== null} onOpenChange={(open: boolean) => !open && cancelDelete()}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Delete Audit</DialogTitle>
+                            <DialogTitle>{t("audits.deleteDialog.title")}</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete this audit? All associated findings will also be deleted. This action cannot be undone.
+                                {t("audits.deleteDialog.message")}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <Button variant="outline" onClick={cancelDelete}>
-                                Cancel
+                                {t("common.actions.cancel")}
                             </Button>
                             <Button variant="destructive" onClick={confirmDelete} disabled={deleteMutation.isPending}>
-                                {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                                {deleteMutation.isPending ? t("common.states.deleting") : t("common.actions.delete")}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

@@ -47,11 +47,11 @@ def _calc_risk_treatment(db: Session) -> tuple[int, str]:
     return pct, f"{treated} of {total} risks treated"
 
 def _calc_soa(db: Session) -> tuple[int, str]:
-    """SoA: % of controls with SoA entry having >10 char implementation_details."""
+    """SoA: % of controls with SoA entry having non-empty implementation_details."""
     total = 93
     done = db.query(sqlfunc.count(models.SoAEntry.id)).filter(
         models.SoAEntry.is_applicable == True,
-        sqlfunc.length(models.SoAEntry.implementation_details) > 10
+        sqlfunc.length(sqlfunc.trim(models.SoAEntry.implementation_details)) > 0
     ).scalar() or 0
     pct = int(done / total * 100)
     return pct, f"{done} of {total} controls documented in SoA"

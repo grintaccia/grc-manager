@@ -15,18 +15,17 @@ import {
     Link as LinkIcon,
 } from 'lucide-react';
 import { PageHelp } from '@/components/help/PageHelp';
-import { pageHelp } from '@/data/helpContent';
+import { useTranslation } from 'react-i18next';
+import { getPageHelp } from '@/data/helpContent';
 import {
-    articles,
-    categoryLabels,
+    getArticles,
+    getCategoryLabels,
     type ArticleCategory,
     type KBArticle,
     type ArticleSection,
 } from '@/data/knowledgeBase';
 
 // ── Helpers ─────────────────────────────────────────────────────────
-
-const allCategories = Object.keys(categoryLabels) as ArticleCategory[];
 
 function SectionBlock({ section }: { section: ArticleSection }) {
     const type = section.type ?? 'text';
@@ -94,7 +93,7 @@ function ArticleCard({
     article: KBArticle;
     onOpen: (id: string) => void;
 }) {
-    const cat = categoryLabels[article.category];
+    const cat = getCategoryLabels()[article.category];
     return (
         <Card
             className="cursor-pointer transition-all hover:shadow-md hover:border-primary/30"
@@ -126,16 +125,17 @@ function ArticleView({
     onBack: () => void;
     onNavigate: (id: string) => void;
 }) {
-    const cat = categoryLabels[article.category];
+    const { t } = useTranslation();
+    const cat = getCategoryLabels()[article.category];
     const relatedArticles = article.relatedArticles
-        ?.map((id) => articles.find((a) => a.id === id))
+        ?.map((id) => getArticles().find((a) => a.id === id))
         .filter(Boolean) as KBArticle[] | undefined;
 
     return (
         <div className="space-y-6">
             <Button variant="ghost" size="sm" onClick={onBack} className="gap-2">
                 <ArrowLeft className="h-4 w-4" />
-                Torna alla lista
+                {t('knowledgeBasePage.backToList')}
             </Button>
 
             <div>
@@ -161,7 +161,7 @@ function ArticleView({
                     <CardHeader className="pb-2">
                         <CardTitle className="text-sm font-medium flex items-center gap-2">
                             <LinkIcon className="h-4 w-4" />
-                            Articoli correlati
+                            {t('knowledgeBasePage.relatedArticles')}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -187,9 +187,14 @@ function ArticleView({
 // ── Main Component ──────────────────────────────────────────────────
 
 export default function KnowledgeBase() {
+    const { t } = useTranslation();
     const [searchQuery, setSearchQuery] = useState('');
     const [activeCategory, setActiveCategory] = useState<ArticleCategory | null>(null);
     const [openArticleId, setOpenArticleId] = useState<string | null>(null);
+
+    const articles = getArticles();
+    const categoryLabels = getCategoryLabels();
+    const allCategories = Object.keys(categoryLabels) as ArticleCategory[];
 
     const filteredArticles = useMemo(() => {
         let result = articles;
@@ -257,21 +262,21 @@ export default function KnowledgeBase() {
                 <div>
                     <h1 className="text-2xl font-bold flex items-center gap-2">
                         <BookOpen className="h-6 w-6" />
-                        Knowledge Base
+                        {t('knowledgeBasePage.title')}
                     </h1>
                     <p className="text-muted-foreground mt-1">
-                        Guide pratiche per la certificazione ISO 27001 — pensate per le PMI italiane
+                        {t('knowledgeBasePage.subtitle')}
                     </p>
                 </div>
             </div>
 
-            {pageHelp.guide && <PageHelp pageKey="guide" content={pageHelp.guide} />}
+            {getPageHelp().guide && <PageHelp pageKey="guide" content={getPageHelp().guide} />}
 
             {/* Search bar */}
             <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                    placeholder="Cerca articoli per titolo o argomento..."
+                    placeholder={t('knowledgeBasePage.searchPlaceholder')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-10"
@@ -285,7 +290,7 @@ export default function KnowledgeBase() {
                     size="sm"
                     onClick={() => setActiveCategory(null)}
                 >
-                    Tutti ({articles.length})
+                    {t('knowledgeBasePage.all', { count: articles.length })}
                 </Button>
                 {allCategories.map((cat) => {
                     const info = categoryLabels[cat];
@@ -321,8 +326,8 @@ export default function KnowledgeBase() {
                 <Card>
                     <CardContent className="py-12 text-center text-muted-foreground">
                         <BookOpen className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                        <p className="font-medium">Nessun articolo trovato</p>
-                        <p className="text-sm mt-1">Prova a modificare i filtri o il termine di ricerca</p>
+                        <p className="font-medium">{t('knowledgeBasePage.noResults')}</p>
+                        <p className="text-sm mt-1">{t('knowledgeBasePage.noResultsHint')}</p>
                     </CardContent>
                 </Card>
             ) : (
@@ -339,8 +344,7 @@ export default function KnowledgeBase() {
 
             {/* Stats footer */}
             <div className="text-center text-xs text-muted-foreground pt-4 border-t">
-                {articles.length} articoli in {allCategories.length} categorie —
-                Contenuti mirati alla certificazione ISO 27001:2022 per PMI
+                {t('knowledgeBasePage.statsFooter', { articles: articles.length, categories: allCategories.length })}
             </div>
         </div>
     );

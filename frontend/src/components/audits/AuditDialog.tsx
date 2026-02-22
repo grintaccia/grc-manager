@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useTranslation } from "react-i18next"
 import * as z from "zod"
 import {
     Dialog,
@@ -31,7 +32,7 @@ import {
 import { AuditSummary } from "@/types"
 
 const formSchema = z.object({
-    title: z.string().min(2, "Title must be at least 2 characters."),
+    title: z.string().min(2, "Il titolo deve avere almeno 2 caratteri."),
     audit_type: z.enum(["INTERNAL", "EXTERNAL"]),
     status: z.enum(["PLANNED", "IN_PROGRESS", "COMPLETED", "CLOSED"]),
     scope: z.string().optional(),
@@ -53,6 +54,8 @@ interface AuditDialogProps {
 }
 
 export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: AuditDialogProps) {
+    const { t } = useTranslation()
+
     const toDateInput = (v?: string) => {
         if (!v) return ""
         return v.slice(0, 10)
@@ -112,9 +115,9 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>{audit ? "Edit Audit" : "Plan New Audit"}</DialogTitle>
+                    <DialogTitle>{audit ? t("auditDialog.editTitle") : t("auditDialog.addTitle")}</DialogTitle>
                     <DialogDescription>
-                        {audit ? "Update the audit details." : "Create a new internal or external audit."}
+                        {audit ? t("auditDialog.editDescription") : t("auditDialog.addDescription")}
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -124,9 +127,9 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                             name="title"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Title</FormLabel>
+                                    <FormLabel>{t("auditDialog.labels.title")}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Internal Audit Q1 2026" {...field} />
+                                        <Input placeholder={t("auditDialog.placeholders.title")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -139,16 +142,16 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                                 name="audit_type"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Type</FormLabel>
+                                        <FormLabel>{t("auditDialog.labels.type")}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select type" />
+                                                    <SelectValue placeholder={t("auditDialog.placeholders.type")} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="INTERNAL">Internal</SelectItem>
-                                                <SelectItem value="EXTERNAL">External</SelectItem>
+                                                <SelectItem value="INTERNAL">{t("auditDialog.types.internal")}</SelectItem>
+                                                <SelectItem value="EXTERNAL">{t("auditDialog.types.external")}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -160,18 +163,18 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                                 name="status"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Status</FormLabel>
+                                        <FormLabel>{t("auditDialog.labels.status")}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select status" />
+                                                    <SelectValue placeholder={t("auditDialog.placeholders.status")} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="PLANNED">Planned</SelectItem>
-                                                <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                                                <SelectItem value="COMPLETED">Completed</SelectItem>
-                                                <SelectItem value="CLOSED">Closed</SelectItem>
+                                                <SelectItem value="PLANNED">{t("auditDialog.statuses.planned")}</SelectItem>
+                                                <SelectItem value="IN_PROGRESS">{t("auditDialog.statuses.inProgress")}</SelectItem>
+                                                <SelectItem value="COMPLETED">{t("auditDialog.statuses.completed")}</SelectItem>
+                                                <SelectItem value="CLOSED">{t("auditDialog.statuses.closed")}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -185,9 +188,9 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                             name="lead_auditor"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Lead Auditor</FormLabel>
+                                    <FormLabel>{t("auditDialog.labels.leadAuditor")}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Name of the lead auditor" {...field} />
+                                        <Input placeholder={t("auditDialog.placeholders.leadAuditor")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -199,9 +202,9 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                             name="scope"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Scope</FormLabel>
+                                    <FormLabel>{t("auditDialog.labels.scope")}</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder="Audit scope and boundaries..." {...field} />
+                                        <Textarea placeholder={t("auditDialog.placeholders.scope")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -213,9 +216,9 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                             name="objectives"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Objectives</FormLabel>
+                                    <FormLabel>{t("auditDialog.labels.objectives")}</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder="Audit objectives..." {...field} />
+                                        <Textarea placeholder={t("auditDialog.placeholders.objectives")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -228,7 +231,7 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                                 name="planned_start"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Planned Start</FormLabel>
+                                        <FormLabel>{t("auditDialog.labels.plannedStart")}</FormLabel>
                                         <FormControl>
                                             <Input type="date" {...field} />
                                         </FormControl>
@@ -241,7 +244,7 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                                 name="planned_end"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Planned End</FormLabel>
+                                        <FormLabel>{t("auditDialog.labels.plannedEnd")}</FormLabel>
                                         <FormControl>
                                             <Input type="date" {...field} />
                                         </FormControl>
@@ -257,7 +260,7 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                                 name="actual_start"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Actual Start</FormLabel>
+                                        <FormLabel>{t("auditDialog.labels.actualStart")}</FormLabel>
                                         <FormControl>
                                             <Input type="date" {...field} />
                                         </FormControl>
@@ -270,7 +273,7 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                                 name="actual_end"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Actual End</FormLabel>
+                                        <FormLabel>{t("auditDialog.labels.actualEnd")}</FormLabel>
                                         <FormControl>
                                             <Input type="date" {...field} />
                                         </FormControl>
@@ -285,9 +288,9 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
                             name="conclusion"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Conclusion</FormLabel>
+                                    <FormLabel>{t("auditDialog.labels.conclusion")}</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder="Audit conclusion and summary..." {...field} />
+                                        <Textarea placeholder={t("auditDialog.placeholders.conclusion")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -296,10 +299,10 @@ export function AuditDialog({ open, onOpenChange, audit, onSubmit, isLoading }: 
 
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                                Cancel
+                                {t("common.actions.cancel")}
                             </Button>
                             <Button type="submit" disabled={isLoading}>
-                                {isLoading ? "Saving..." : "Save Audit"}
+                                {isLoading ? t("common.states.saving") : t("auditDialog.saveAudit")}
                             </Button>
                         </DialogFooter>
                     </form>

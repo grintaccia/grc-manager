@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useParams, useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
@@ -11,13 +12,23 @@ import { ArrowLeft, CheckCircle2, AlertTriangle, Shield, FileText, ExternalLink,
 import { EvidenceList } from "@/components/controls/EvidenceList"
 import { EvidenceUpload } from "@/components/controls/EvidenceUpload"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 
 import { toast } from "sonner"
 
 const WORKFLOW_STEPS = ['NOT_STARTED', 'PLANNED', 'IN_PROGRESS', 'IMPLEMENTED', 'TESTED', 'VERIFIED'];
 
+const stepLabels: Record<string, string> = {
+    NOT_STARTED: 'controlDetail.steps.notStarted',
+    PLANNED: 'controlDetail.steps.planned',
+    IN_PROGRESS: 'controlDetail.steps.inProgress',
+    IMPLEMENTED: 'controlDetail.steps.implemented',
+    TESTED: 'controlDetail.steps.tested',
+    VERIFIED: 'controlDetail.steps.verified',
+}
+
 export default function ControlDetail() {
+    const { t } = useTranslation()
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
     const queryClient = useQueryClient()
@@ -71,15 +82,15 @@ export default function ControlDetail() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["control", id] })
             queryClient.invalidateQueries({ queryKey: ["controls"] })
-            toast.success("Control status updated")
+            toast.success(t('controlDetail.statusUpdated'))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to update status")
+            toast.error(error.response?.data?.detail || t('controlDetail.statusUpdateError'))
         }
     })
 
-    if (isLoading) return <div className="p-8">Loading control details...</div>
-    if (!control) return <div className="p-8">Control not found</div>
+    if (isLoading) return <div className="p-8">{t('controlDetail.loading')}</div>
+    if (!control) return <div className="p-8">{t('controlDetail.notFound')}</div>
 
     const currentStepIndex = WORKFLOW_STEPS.indexOf(control.status)
 
@@ -103,12 +114,12 @@ export default function ControlDetail() {
                 </div>
             </div>
 
-            <PageHelp content={pageHelp['control-detail']} pageKey="control-detail" />
+            <PageHelp content={getPageHelp()['control-detail']} pageKey="control-detail" />
 
             {/* Workflow Tracker */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Implementation Workflow</CardTitle>
+                    <CardTitle>{t('controlDetail.workflow')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="relative flex items-center justify-between w-full">
@@ -128,7 +139,7 @@ export default function ControlDetail() {
                                         {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : <span>{index + 1}</span>}
                                     </div>
                                     <span className={`text-xs font-medium ${isCurrent ? "text-primary" : "text-muted-foreground"}`}>
-                                        {step.replace('_', ' ')}
+                                        {t(stepLabels[step])}
                                     </span>
                                 </div>
                             )
@@ -140,15 +151,15 @@ export default function ControlDetail() {
             <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Details</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div>
-                            <Label className="text-muted-foreground">Objective</Label>
-                            <p className="mt-1 text-sm">{control.objective}</p>
-                        </div>
-                        <div>
-                            <Label className="text-muted-foreground">Description</Label>
+                    <CardTitle>{t('controlDetail.details')}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div>
+                        <Label className="text-muted-foreground">{t('controlDetail.objective')}</Label>
+                        <p className="mt-1 text-sm">{control.objective}</p>
+                    </div>
+                    <div>
+                        <Label className="text-muted-foreground">{t('controlDetail.description')}</Label>
                             <p className="mt-1 text-sm">{control.description}</p>
                         </div>
                     </CardContent>
@@ -156,12 +167,12 @@ export default function ControlDetail() {
 
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
-                        <CardTitle>Evidence</CardTitle>
+                        <CardTitle>{t('controlDetail.evidence')}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <EvidenceUpload controlId={id!} />
                         <div className="border-t pt-4">
-                            <h4 className="text-sm font-semibold mb-3">Uploaded Files</h4>
+                            <h4 className="text-sm font-semibold mb-3">{t('controlDetail.evidenceCollected')}</h4>
                             <EvidenceList
                                 controlId={id!}
                                 evidence={control.evidence || []}
@@ -177,7 +188,7 @@ export default function ControlDetail() {
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div className="flex items-center gap-3">
                             <Lightbulb className="h-5 w-5 text-amber-500" />
-                            <CardTitle>Implementation Guide</CardTitle>
+                            <CardTitle>{t('controlDetail.guidance.title')}</CardTitle>
                             <Badge className={
                                 guidance.difficulty === 'EASY' ? 'bg-green-500 text-white border-0' :
                                 guidance.difficulty === 'MEDIUM' ? 'bg-yellow-500 text-white border-0' :
@@ -210,7 +221,7 @@ export default function ControlDetail() {
                                 <div>
                                     <div className="flex items-center gap-2 mb-3">
                                         <ClipboardList className="h-4 w-4 text-muted-foreground" />
-                                        <Label className="font-semibold">Implementation Steps</Label>
+                                        <Label className="font-semibold">{t('controlDetail.guidance.steps')}</Label>
                                     </div>
                                     <ol className="space-y-2">
                                         {guidance.implementation_steps.map((step, i) => (
@@ -228,7 +239,7 @@ export default function ControlDetail() {
                                 <div>
                                     <div className="flex items-center gap-2 mb-3">
                                         <FolderCheck className="h-4 w-4 text-muted-foreground" />
-                                        <Label className="font-semibold">Evidence Examples</Label>
+                                        <Label className="font-semibold">{t('controlDetail.guidance.evidenceExamples')}</Label>
                                     </div>
                                     <ul className="space-y-1.5">
                                         {guidance.evidence_examples.map((example, i) => (
@@ -246,7 +257,7 @@ export default function ControlDetail() {
                                 <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
                                     <div className="flex items-center gap-2 mb-2">
                                         <Lightbulb className="h-4 w-4 text-amber-500" />
-                                        <Label className="font-semibold text-amber-700 dark:text-amber-400">Tips for SMBs</Label>
+                                        <Label className="font-semibold text-amber-700 dark:text-amber-400">{t('controlDetail.guidance.tips')}</Label>
                                     </div>
                                     <ul className="space-y-1.5">
                                         {guidance.tips.map((tip, i) => (
@@ -267,7 +278,7 @@ export default function ControlDetail() {
             <Card>
                 <CardHeader className="flex flex-row items-center gap-2">
                     <Shield className="h-5 w-5 text-muted-foreground" />
-                    <CardTitle>Linked Risks</CardTitle>
+                    <CardTitle>{t('controlDetail.linkedRisks.title')}</CardTitle>
                     {linkedRisks && linkedRisks.length > 0 && (
                         <Badge variant="secondary" className="ml-2">{linkedRisks.length}</Badge>
                     )}
@@ -276,8 +287,8 @@ export default function ControlDetail() {
                     {!linkedRisks || linkedRisks.length === 0 ? (
                         <div className="text-center py-6 text-muted-foreground">
                             <AlertTriangle className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                            <p className="text-sm">No risks are linked to this control.</p>
-                            <p className="text-xs mt-1">Link risks from the Risk Register by selecting this control in the Treatment tab.</p>
+                            <p className="text-sm">{t('controlDetail.linkedRisks.empty')}</p>
+                            <p className="text-xs mt-1">{t('controlDetail.linkedRisks.emptyHint')}</p>
                         </div>
                     ) : (
                         <div className="space-y-2">
@@ -301,12 +312,12 @@ export default function ControlDetail() {
                                             <Badge className={`${level.color} text-white border-0 text-[10px]`}>{level.label}</Badge>
                                             <div className="text-center">
                                                 <div className="text-sm font-bold">{risk.risk_level}</div>
-                                                <div className="text-[9px] text-muted-foreground uppercase">Score</div>
+                                                <div className="text-[9px] text-muted-foreground uppercase">{t('controlDetail.linkedRisks.score')}</div>
                                             </div>
                                             {risk.residual_risk && (
                                                 <div className="text-center border-l pl-2">
                                                     <div className="text-sm font-bold text-muted-foreground">{risk.residual_risk}</div>
-                                                    <div className="text-[9px] text-muted-foreground uppercase">Residual</div>
+                                                    <div className="text-[9px] text-muted-foreground uppercase">{t('controlDetail.linkedRisks.residual')}</div>
                                                 </div>
                                             )}
                                         </div>
@@ -323,7 +334,7 @@ export default function ControlDetail() {
             <Card>
                 <CardHeader className="flex flex-row items-center gap-2">
                     <FileText className="h-5 w-5 text-muted-foreground" />
-                    <CardTitle>Linked Documents</CardTitle>
+                    <CardTitle>{t('controlDetail.linkedDocs.title')}</CardTitle>
                     {linkedDocuments && linkedDocuments.length > 0 && (
                         <Badge variant="secondary" className="ml-2">{linkedDocuments.length}</Badge>
                     )}
@@ -332,8 +343,8 @@ export default function ControlDetail() {
                     {!linkedDocuments || linkedDocuments.length === 0 ? (
                         <div className="text-center py-6 text-muted-foreground">
                             <FileText className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                            <p className="text-sm">No documents are linked to this control.</p>
-                            <p className="text-xs mt-1">Link documents from the Documents page by selecting this control in the document form.</p>
+                            <p className="text-sm">{t('controlDetail.linkedDocs.empty')}</p>
+                            <p className="text-xs mt-1">{t('controlDetail.linkedDocs.emptyHint')}</p>
                         </div>
                     ) : (
                         <div className="space-y-2">

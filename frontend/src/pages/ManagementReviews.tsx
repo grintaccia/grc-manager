@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
@@ -14,14 +15,15 @@ import { Plus, BookOpen, Calendar, Trash2, CheckCircle2, FileEdit } from "lucide
 import { format } from "date-fns"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 
 const statusConfig: Record<ReviewStatus, { label: string; color: string }> = {
-    DRAFT: { label: "Draft", color: "bg-yellow-500" },
-    COMPLETED: { label: "Completed", color: "bg-green-500" },
+    DRAFT: { label: "managementReviews.statusLabels.draft", color: "bg-yellow-500" },
+    COMPLETED: { label: "managementReviews.statusLabels.completed", color: "bg-green-500" },
 }
 
 export default function ManagementReviews() {
+    const { t } = useTranslation()
     const navigate = useNavigate()
     const queryClient = useQueryClient()
     const [createDialogOpen, setCreateDialogOpen] = useState(false)
@@ -47,11 +49,11 @@ export default function ManagementReviews() {
             setCreateDialogOpen(false)
             setNewTitle("")
             setNewDate("")
-            toast.success("Management review created")
+            toast.success(t("managementReviews.toast.created"))
             navigate(`/management-reviews/${data.id}`)
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to create review")
+            toast.error(error.response?.data?.detail || t("managementReviews.toast.createError"))
         }
     })
 
@@ -62,10 +64,10 @@ export default function ManagementReviews() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["management-reviews"] })
             setReviewToDelete(null)
-            toast.success("Management review deleted")
+            toast.success(t("managementReviews.toast.deleted"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to delete review")
+            toast.error(error.response?.data?.detail || t("managementReviews.toast.deleteError"))
             setReviewToDelete(null)
         }
     })
@@ -94,50 +96,50 @@ export default function ManagementReviews() {
     const draftCount = reviews?.filter(r => r.status === "DRAFT").length || 0
     const completedCount = reviews?.filter(r => r.status === "COMPLETED").length || 0
 
-    if (isLoading) return <div className="p-8">Loading management reviews...</div>
+    if (isLoading) return <div className="p-8">{t("managementReviews.loading")}</div>
 
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h2 className="text-3xl font-bold tracking-tight">Management Reviews</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t("managementReviews.title")}</h2>
                 <Button onClick={() => setCreateDialogOpen(true)}>
                     <Plus className="mr-2 h-4 w-4" />
-                    New Review
+                    {t("managementReviews.newReview")}
                 </Button>
             </div>
 
-            <PageHelp content={pageHelp['management-reviews']} pageKey="management-reviews" />
+            <PageHelp content={getPageHelp()['management-reviews']} pageKey="management-reviews" />
 
             {/* KPI Cards */}
             <div className="grid gap-4 md:grid-cols-3">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Reviews</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("managementReviews.kpi.totalReviews")}</CardTitle>
                         <BookOpen className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{totalReviews}</div>
-                        <p className="text-xs text-muted-foreground">All management reviews</p>
+                        <p className="text-xs text-muted-foreground">{t("managementReviews.kpi.totalReviewsDescription")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">In Draft</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("managementReviews.kpi.inDraft")}</CardTitle>
                         <FileEdit className="h-4 w-4 text-yellow-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-yellow-600">{draftCount}</div>
-                        <p className="text-xs text-muted-foreground">Pending completion</p>
+                        <p className="text-xs text-muted-foreground">{t("managementReviews.kpi.inDraftDescription")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Completed</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("managementReviews.kpi.completed")}</CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-green-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-green-600">{completedCount}</div>
-                        <p className="text-xs text-muted-foreground">Finalized reviews</p>
+                        <p className="text-xs text-muted-foreground">{t("managementReviews.kpi.completedDescription")}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -145,18 +147,18 @@ export default function ManagementReviews() {
             {/* Reviews Table */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Review History</CardTitle>
+                    <CardTitle>{t("managementReviews.table.title")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Title</TableHead>
-                                <TableHead>Review Date</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Readiness Score</TableHead>
-                                <TableHead>Next Review</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead>{t("managementReviews.table.titleCol")}</TableHead>
+                                <TableHead>{t("managementReviews.table.reviewDate")}</TableHead>
+                                <TableHead>{t("managementReviews.table.status")}</TableHead>
+                                <TableHead>{t("managementReviews.table.readinessScore")}</TableHead>
+                                <TableHead>{t("managementReviews.table.nextReview")}</TableHead>
+                                <TableHead className="text-right">{t("managementReviews.table.actions")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -179,14 +181,14 @@ export default function ManagementReviews() {
                                             {review.review_date ? (
                                                 <>
                                                     <Calendar className="h-3 w-3" />
-                                                    {format(new Date(review.review_date), "MMM d, yyyy")}
+                                                    {format(new Date(review.review_date), "dd/MM/yyyy")}
                                                 </>
                                             ) : "—"}
                                         </div>
                                     </TableCell>
                                     <TableCell>
                                         <Badge className={`${statusConfig[review.status]?.color || "bg-gray-500"} text-white border-0 text-[10px]`}>
-                                            {statusConfig[review.status]?.label || review.status}
+                                            {t(statusConfig[review.status]?.label) || review.status}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>
@@ -201,7 +203,7 @@ export default function ManagementReviews() {
                                             {review.next_review_date ? (
                                                 <>
                                                     <Calendar className="h-3 w-3" />
-                                                    {format(new Date(review.next_review_date), "MMM d, yyyy")}
+                                                    {format(new Date(review.next_review_date), "dd/MM/yyyy")}
                                                 </>
                                             ) : "—"}
                                         </div>
@@ -221,8 +223,8 @@ export default function ManagementReviews() {
                                 <TableRow>
                                     <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
                                         <BookOpen className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                                        <p className="text-sm">No management reviews yet.</p>
-                                        <p className="text-xs mt-1">Create your first review to capture ISMS status and decisions.</p>
+                                        <p className="text-sm">{t("managementReviews.table.empty")}</p>
+                                        <p className="text-xs mt-1">{t("managementReviews.table.emptyDescription")}</p>
                                     </TableCell>
                                 </TableRow>
                             )}
@@ -236,24 +238,24 @@ export default function ManagementReviews() {
                 <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>New Management Review</DialogTitle>
+                            <DialogTitle>{t("managementReviews.createDialog.title")}</DialogTitle>
                             <DialogDescription>
-                                Create a new management review. ISMS input data will be automatically captured from the current system state.
+                                {t("managementReviews.createDialog.description")}
                             </DialogDescription>
                         </DialogHeader>
                         <div className="space-y-4 py-4">
                             <div className="space-y-2">
-                                <Label htmlFor="title">Title</Label>
+                                <Label htmlFor="title">{t("managementReviews.createDialog.titleLabel")}</Label>
                                 <Input
                                     id="title"
-                                    placeholder="e.g. Q1 2026 Management Review"
+                                    placeholder={t("managementReviews.createDialog.titlePlaceholder")}
                                     value={newTitle}
                                     onChange={(e) => setNewTitle(e.target.value)}
                                     onKeyDown={(e) => e.key === "Enter" && handleCreate()}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="review_date">Review Date (optional)</Label>
+                                <Label htmlFor="review_date">{t("managementReviews.createDialog.dateLabel")}</Label>
                                 <Input
                                     id="review_date"
                                     type="date"
@@ -264,10 +266,10 @@ export default function ManagementReviews() {
                         </div>
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
-                                Cancel
+                                {t("managementReviews.createDialog.cancel")}
                             </Button>
                             <Button onClick={handleCreate} disabled={!newTitle.trim() || createMutation.isPending}>
-                                {createMutation.isPending ? "Creating..." : "Create Review"}
+                                {createMutation.isPending ? t("managementReviews.createDialog.creating") : t("managementReviews.createDialog.create")}
                             </Button>
                         </DialogFooter>
                     </DialogContent>
@@ -279,17 +281,17 @@ export default function ManagementReviews() {
                 <Dialog open={reviewToDelete !== null} onOpenChange={(open: boolean) => !open && setReviewToDelete(null)}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Delete Management Review</DialogTitle>
+                            <DialogTitle>{t("managementReviews.deleteDialog.title")}</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete this management review? This action cannot be undone.
+                                {t("managementReviews.deleteDialog.description")}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setReviewToDelete(null)}>
-                                Cancel
+                                {t("managementReviews.deleteDialog.cancel")}
                             </Button>
                             <Button variant="destructive" onClick={confirmDelete} disabled={deleteMutation.isPending}>
-                                {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                                {deleteMutation.isPending ? t("managementReviews.deleteDialog.deleting") : t("managementReviews.deleteDialog.confirm")}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

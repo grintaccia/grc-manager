@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import { api } from "@/lib/api"
 import { DashboardStats } from "@/types"
 import { KPICard } from "@/components/dashboard/KPICard"
@@ -24,9 +25,11 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieCha
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
+import { NextStepCard } from "@/components/dashboard/NextStepCard"
 
 export default function Dashboard() {
+    const { t } = useTranslation()
     const { data: stats, isLoading } = useQuery({
         queryKey: ["dashboard-stats"],
         queryFn: async () => {
@@ -35,27 +38,27 @@ export default function Dashboard() {
         }
     });
 
-    if (isLoading) return <div className="p-8 text-center">Loading compliance dashboard...</div>;
-    if (!stats) return <div className="p-8 text-center text-red-500">Error loading dashboard data.</div>;
+    if (isLoading) return <div className="p-8 text-center">{t('dashboard.loading')}</div>;
+    if (!stats) return <div className="p-8 text-center text-red-500">{t('dashboard.error')}</div>;
 
     const controlData = [
-        { name: 'Implemented', value: stats.implemented, fill: '#10b981' },
-        { name: 'In Progress', value: stats.in_progress, fill: '#f59e0b' },
-        { name: 'Not Started', value: stats.not_started, fill: '#ef4444' },
+        { name: t('dashboard.charts.implemented'), value: stats.implemented, fill: '#10b981' },
+        { name: t('dashboard.charts.inProgress'), value: stats.in_progress, fill: '#f59e0b' },
+        { name: t('dashboard.charts.notStarted'), value: stats.not_started, fill: '#ef4444' },
     ];
 
     const riskSeverityData = [
-        { name: 'Critical', value: stats.critical_risks, color: '#dc2626' },
-        { name: 'High', value: stats.high_risks, color: '#f97316' },
-        { name: 'Medium/Low', value: Math.max(0, stats.total_risks - stats.high_risks), color: '#fbbf24' },
+        { name: t('dashboard.charts.critical'), value: stats.critical_risks, color: '#dc2626' },
+        { name: t('dashboard.charts.high'), value: stats.high_risks, color: '#f97316' },
+        { name: t('dashboard.charts.mediumLow'), value: Math.max(0, stats.total_risks - stats.high_risks), color: '#fbbf24' },
     ];
 
     return (
         <div className="space-y-6 pb-10">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-3xl font-bold tracking-tight">Executive Overview</h2>
-                    <p className="text-muted-foreground">ISO 27001 Compliance Posture as of {stats.last_sync ? new Date(stats.last_sync).toLocaleDateString() : 'today'}</p>
+                    <h2 className="text-3xl font-bold tracking-tight">{t('dashboard.title')}</h2>
+                    <p className="text-muted-foreground">{t('dashboard.subtitle', { date: stats.last_sync ? new Date(stats.last_sync).toLocaleDateString('it-IT') : t('dashboard.subtitleFallback') })}</p>
                 </div>
                 <div className={`${
                     stats.iso27001_coverage >= 75 ? 'bg-green-500/10 text-green-700 dark:text-green-400' :
@@ -63,13 +66,16 @@ export default function Dashboard() {
                     'bg-red-500/10 text-red-700 dark:text-red-400'
                 } px-4 py-2 rounded-full flex items-center gap-2 text-sm font-medium`}>
                     <TrendingUp className="h-4 w-4" />
-                    {stats.iso27001_coverage >= 75 ? 'Good Posture' :
-                     stats.iso27001_coverage >= 50 ? 'Needs Attention' :
-                     'At Risk'}
+                    {stats.iso27001_coverage >= 75 ? t('dashboard.posture.good') :
+                     stats.iso27001_coverage >= 50 ? t('dashboard.posture.needsAttention') :
+                     t('dashboard.posture.atRisk')}
                 </div>
             </div>
 
-            <PageHelp content={pageHelp.dashboard} pageKey="dashboard" />
+            <PageHelp content={getPageHelp().dashboard} pageKey="dashboard" />
+
+            {/* Certification Guide: Next Step */}
+            <NextStepCard />
 
             {/* Hero: Audit Readiness Score */}
             <AuditReadinessCard
@@ -81,39 +87,39 @@ export default function Dashboard() {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Link to="/soa">
                     <KPICard
-                        title="ISO 27001 Coverage"
+                        title={t('dashboard.kpi.isoCoverage')}
                         value={`${stats.iso27001_coverage}%`}
                         icon={ShieldCheck}
-                        description={`${stats.soa_implemented_count} of ${stats.soa_applicable_count} applicable controls`}
+                        description={t('dashboard.kpi.isoCoverageDesc', { implemented: stats.soa_implemented_count, applicable: stats.soa_applicable_count })}
                         className="hover:border-primary transition-colors cursor-pointer"
                     />
                 </Link>
                 <Link to="/risks">
                     <KPICard
-                        title="Risk Posture"
+                        title={t('dashboard.kpi.riskPosture')}
                         value={stats.total_risks}
                         icon={AlertTriangle}
-                        description={`${stats.critical_risks} critical & ${stats.high_risks} high risks`}
+                        description={t('dashboard.kpi.riskPostureDesc', { critical: stats.critical_risks, high: stats.high_risks })}
                         className="hover:border-primary transition-colors cursor-pointer"
                     />
                 </Link>
                 <Link to="/documents">
                     <KPICard
-                        title="Documents"
+                        title={t('dashboard.kpi.documents')}
                         value={stats.total_documents}
                         icon={FileWarning}
-                        description={`${stats.approved_documents} approved, ${stats.total_documents - stats.approved_documents} pending`}
+                        description={t('dashboard.kpi.documentsDesc', { approved: stats.approved_documents, pending: stats.total_documents - stats.approved_documents })}
                         className="hover:border-primary transition-colors cursor-pointer"
                     />
                 </Link>
                 <Link to="/evidence">
                     <KPICard
-                        title="Evidence"
+                        title={t('dashboard.kpi.evidence')}
                         value={stats.total_evidence}
                         icon={CheckCircle2}
                         description={stats.expired_evidence > 0
-                            ? `${stats.expired_evidence} expired, ${stats.expiring_evidence} expiring`
-                            : `${stats.expiring_evidence} expiring within 30 days`}
+                            ? t('dashboard.kpi.evidenceDescExpired', { expired: stats.expired_evidence, expiring: stats.expiring_evidence })
+                            : t('dashboard.kpi.evidenceDescExpiring', { expiring: stats.expiring_evidence })}
                         className="hover:border-primary transition-colors cursor-pointer"
                     />
                 </Link>
@@ -123,41 +129,41 @@ export default function Dashboard() {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Link to="/incidents">
                     <KPICard
-                        title="Incidents"
+                        title={t('dashboard.kpi.incidents')}
                         value={stats.total_incidents}
                         icon={Flame}
                         description={stats.open_incidents > 0
-                            ? `${stats.open_incidents} open, ${stats.critical_incidents} critical/high`
-                            : "No open incidents"}
+                            ? t('dashboard.kpi.incidentsDescOpen', { open: stats.open_incidents, critical: stats.critical_incidents })
+                            : t('dashboard.kpi.incidentsDescNone')}
                         className="hover:border-primary transition-colors cursor-pointer"
                     />
                 </Link>
                 <Link to="/business-continuity">
                     <KPICard
-                        title="Business Continuity"
+                        title={t('dashboard.kpi.businessContinuity')}
                         value={stats.total_bcp_scenarios}
                         icon={ShieldAlert}
                         description={stats.total_bcp_scenarios > 0
-                            ? `${stats.tested_bcp_scenarios} tested, ${stats.total_bcp_scenarios - stats.tested_bcp_scenarios} pending`
-                            : "No BCP scenarios defined"}
+                            ? t('dashboard.kpi.businessContinuityDescActive', { tested: stats.tested_bcp_scenarios, pending: stats.total_bcp_scenarios - stats.tested_bcp_scenarios })
+                            : t('dashboard.kpi.businessContinuityDescNone')}
                         className="hover:border-primary transition-colors cursor-pointer"
                     />
                 </Link>
                 <Link to="/training">
                     <KPICard
-                        title="Training Completion"
+                        title={t('dashboard.kpi.trainingCompletion')}
                         value={`${stats.training_completion}%`}
                         icon={Users}
-                        description={`${stats.total_people} people tracked`}
+                        description={t('dashboard.kpi.trainingCompletionDesc', { count: stats.total_people })}
                         className="hover:border-primary transition-colors cursor-pointer"
                     />
                 </Link>
                 <Link to="/vendors">
                     <KPICard
-                        title="Vendor Risk"
+                        title={t('dashboard.kpi.vendorRisk')}
                         value={stats.total_vendors}
                         icon={Briefcase}
-                        description={`${stats.critical_vendors} high-criticality vendors`}
+                        description={t('dashboard.kpi.vendorRiskDesc', { count: stats.critical_vendors })}
                         className="hover:border-primary transition-colors cursor-pointer"
                     />
                 </Link>
@@ -167,7 +173,7 @@ export default function Dashboard() {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
                 <Card className="col-span-4">
                     <CardHeader className="flex flex-row items-center justify-between">
-                        <CardTitle>Certification Readiness</CardTitle>
+                        <CardTitle>{t('dashboard.charts.certificationReadiness')}</CardTitle>
                         <ShieldCheck className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent className="pl-2">
@@ -190,7 +196,7 @@ export default function Dashboard() {
 
                 <Card className="col-span-3">
                     <CardHeader className="flex flex-row items-center justify-between">
-                        <CardTitle>Risk Distribution</CardTitle>
+                        <CardTitle>{t('dashboard.charts.riskDistribution')}</CardTitle>
                         <AlertTriangle className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent className="flex flex-col justify-center">
@@ -232,7 +238,7 @@ export default function Dashboard() {
                 {/* Actions Required Widget */}
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-semibold">Actions Required</CardTitle>
+                        <CardTitle className="text-sm font-semibold">{t('dashboard.actions.title')}</CardTitle>
                         <CircleAlert className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -243,8 +249,8 @@ export default function Dashboard() {
                                 // Controls not started
                                 if (stats.not_started > 0)
                                     actions.push({
-                                        label: `${stats.not_started} controls not started`,
-                                        detail: "Begin implementation to improve coverage",
+                                        label: t('dashboard.actions.controlsNotStarted', { count: stats.not_started }),
+                                        detail: t('dashboard.actions.controlsNotStartedDetail'),
                                         severity: stats.not_started > 50 ? "red" : "yellow",
                                         link: "/controls"
                                     })
@@ -252,8 +258,8 @@ export default function Dashboard() {
                                 // Expired evidence
                                 if (stats.expired_evidence > 0)
                                     actions.push({
-                                        label: `${stats.expired_evidence} expired evidence`,
-                                        detail: "Upload renewed evidence to restore compliance",
+                                        label: t('dashboard.actions.expiredEvidence', { count: stats.expired_evidence }),
+                                        detail: t('dashboard.actions.expiredEvidenceDetail'),
                                         severity: "red",
                                         link: "/evidence"
                                     })
@@ -261,8 +267,8 @@ export default function Dashboard() {
                                 // Expiring evidence
                                 if (stats.expiring_evidence > 0)
                                     actions.push({
-                                        label: `${stats.expiring_evidence} evidence expiring soon`,
-                                        detail: "Renew within 30 days to avoid gaps",
+                                        label: t('dashboard.actions.expiringEvidence', { count: stats.expiring_evidence }),
+                                        detail: t('dashboard.actions.expiringEvidenceDetail'),
                                         severity: "yellow",
                                         link: "/evidence"
                                     })
@@ -271,8 +277,8 @@ export default function Dashboard() {
                                 const unapproved = stats.total_documents - stats.approved_documents
                                 if (unapproved > 0)
                                     actions.push({
-                                        label: `${unapproved} documents need approval`,
-                                        detail: "Review and approve pending policies",
+                                        label: t('dashboard.actions.unapprovedDocuments', { count: unapproved }),
+                                        detail: t('dashboard.actions.unapprovedDocumentsDetail'),
                                         severity: unapproved > 2 ? "yellow" : "green",
                                         link: "/documents"
                                     })
@@ -280,8 +286,8 @@ export default function Dashboard() {
                                 // High risks
                                 if (stats.high_risks > 0)
                                     actions.push({
-                                        label: `${stats.high_risks} high/critical risks`,
-                                        detail: "Define treatment plans for high-severity risks",
+                                        label: t('dashboard.actions.highRisks', { count: stats.high_risks }),
+                                        detail: t('dashboard.actions.highRisksDetail'),
                                         severity: stats.critical_risks > 0 ? "red" : "yellow",
                                         link: "/risks"
                                     })
@@ -290,8 +296,8 @@ export default function Dashboard() {
                                 const soaRemaining = stats.soa_applicable_count - stats.soa_implemented_count
                                 if (soaRemaining > 0)
                                     actions.push({
-                                        label: `${soaRemaining} SoA entries incomplete`,
-                                        detail: "Document implementation details for applicable controls",
+                                        label: t('dashboard.actions.soaIncomplete', { count: soaRemaining }),
+                                        detail: t('dashboard.actions.soaIncompleteDetail'),
                                         severity: soaRemaining > 50 ? "red" : "yellow",
                                         link: "/soa"
                                     })
@@ -299,10 +305,10 @@ export default function Dashboard() {
                                 // Open incidents
                                 if (stats.open_incidents > 0)
                                     actions.push({
-                                        label: `${stats.open_incidents} open incidents`,
+                                        label: t('dashboard.actions.openIncidents', { count: stats.open_incidents }),
                                         detail: stats.critical_incidents > 0
-                                            ? `${stats.critical_incidents} critical/high — investigate immediately`
-                                            : "Investigate and resolve open incidents",
+                                            ? t('dashboard.actions.openIncidentsDetailCritical', { count: stats.critical_incidents })
+                                            : t('dashboard.actions.openIncidentsDetail'),
                                         severity: stats.critical_incidents > 0 ? "red" : "yellow",
                                         link: "/incidents"
                                     })
@@ -311,8 +317,8 @@ export default function Dashboard() {
                                 const untestedBcp = stats.total_bcp_scenarios - stats.tested_bcp_scenarios
                                 if (untestedBcp > 0)
                                     actions.push({
-                                        label: `${untestedBcp} BCP scenarios untested`,
-                                        detail: "Schedule tests to validate recovery procedures",
+                                        label: t('dashboard.actions.untestedBcp', { count: untestedBcp }),
+                                        detail: t('dashboard.actions.untestedBcpDetail'),
                                         severity: untestedBcp > 3 ? "red" : "yellow",
                                         link: "/business-continuity"
                                     })
@@ -320,8 +326,8 @@ export default function Dashboard() {
                                 // Low training completion
                                 if (stats.training_completion < 80 && stats.total_people > 0)
                                     actions.push({
-                                        label: `Training at ${stats.training_completion}%`,
-                                        detail: "Improve completion rate to meet audit expectations",
+                                        label: t('dashboard.actions.lowTraining', { percent: stats.training_completion }),
+                                        detail: t('dashboard.actions.lowTrainingDetail'),
                                         severity: stats.training_completion < 50 ? "red" : "yellow",
                                         link: "/training"
                                     })
@@ -330,7 +336,7 @@ export default function Dashboard() {
                                     return (
                                         <div className="flex flex-col items-center justify-center py-4 text-green-600">
                                             <CheckCircle2 className="h-8 w-8 mb-2" />
-                                            <p className="text-sm font-medium">All clear!</p>
+                                            <p className="text-sm font-medium">{t('dashboard.actions.allGood')}</p>
                                         </div>
                                     )
 
@@ -361,7 +367,7 @@ export default function Dashboard() {
                 {/* Readiness Radar */}
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-semibold">Readiness Dimensions</CardTitle>
+                        <CardTitle className="text-sm font-semibold">{t('dashboard.readiness.title')}</CardTitle>
                         <ShieldCheck className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -382,7 +388,7 @@ export default function Dashboard() {
                                         fillOpacity={0.2}
                                         strokeWidth={2}
                                     />
-                                    <Tooltip formatter={(value) => [`${value}%`, "Score"]} />
+                                    <Tooltip formatter={(value) => [`${value}%`, t('dashboard.readiness.score')]} />
                                 </RadarChart>
                             </ResponsiveContainer>
                         </div>
@@ -392,7 +398,7 @@ export default function Dashboard() {
                 {/* Evidence Health */}
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-semibold">Evidence Health</CardTitle>
+                        <CardTitle className="text-sm font-semibold">{t('dashboard.evidence.title')}</CardTitle>
                         <FileWarning className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -400,7 +406,7 @@ export default function Dashboard() {
                             {/* Total evidence */}
                             <div className="text-center">
                                 <div className="text-3xl font-bold">{stats.total_evidence}</div>
-                                <p className="text-xs text-muted-foreground">Total evidence items</p>
+                                <p className="text-xs text-muted-foreground">{t('dashboard.evidence.total')}</p>
                             </div>
 
                             {/* Status breakdown */}
@@ -408,9 +414,9 @@ export default function Dashboard() {
                                 {(() => {
                                     const validCount = stats.total_evidence - stats.expired_evidence - stats.expiring_evidence
                                     const items = [
-                                        { label: "Valid", count: Math.max(0, validCount), icon: CheckCircle2, color: "text-green-600", bg: "bg-green-100" },
-                                        { label: "Expiring Soon", count: stats.expiring_evidence, icon: Clock, color: "text-yellow-600", bg: "bg-yellow-100" },
-                                        { label: "Expired", count: stats.expired_evidence, icon: AlertTriangle, color: "text-red-600", bg: "bg-red-100" },
+                                        { label: t('dashboard.evidence.valid'), count: Math.max(0, validCount), icon: CheckCircle2, color: "text-green-600 dark:text-green-400", bg: "bg-green-100 dark:bg-green-500/20" },
+                                        { label: t('dashboard.evidence.expiring'), count: stats.expiring_evidence, icon: Clock, color: "text-yellow-600 dark:text-yellow-400", bg: "bg-yellow-100 dark:bg-yellow-500/20" },
+                                        { label: t('dashboard.evidence.expired'), count: stats.expired_evidence, icon: AlertTriangle, color: "text-red-600 dark:text-red-400", bg: "bg-red-100 dark:bg-red-500/20" },
                                     ]
                                     return items.map((item) => (
                                         <div key={item.label} className="flex items-center justify-between">
@@ -429,7 +435,7 @@ export default function Dashboard() {
                             {/* Coverage metric */}
                             <div className="pt-2 border-t">
                                 <div className="flex items-center justify-between text-sm">
-                                    <span className="text-muted-foreground">Evidence coverage</span>
+                                    <span className="text-muted-foreground">{t('dashboard.evidence.coverage')}</span>
                                     <span className="font-medium">
                                         {stats.readiness_breakdown.find(d => d.label === "Evidence Coverage")?.score ?? 0}%
                                     </span>
@@ -449,7 +455,7 @@ export default function Dashboard() {
                             </div>
 
                             <Button variant="link" className="px-0 h-auto text-xs" asChild>
-                                <Link to="/evidence" className="flex items-center gap-1">View Evidence Dashboard <ExternalLink className="h-3 w-3" /></Link>
+                                <Link to="/evidence" className="flex items-center gap-1">{t('dashboard.evidence.viewDashboard')} <ExternalLink className="h-3 w-3" /></Link>
                             </Button>
                         </div>
                     </CardContent>

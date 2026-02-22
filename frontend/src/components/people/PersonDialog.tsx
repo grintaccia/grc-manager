@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -30,11 +31,11 @@ import {
 import { Person } from "@/types"
 
 const formSchema = z.object({
-    email: z.string().email("Invalid email address."),
-    full_name: z.string().min(2, "Name must be at least 2 characters."),
+    email: z.string().email("Indirizzo email non valido."),
+    full_name: z.string().min(2, "Il nome deve avere almeno 2 caratteri."),
     department: z.string().optional(),
     job_title: z.string().optional(),
-    manager_email: z.string().email("Invalid email.").optional().or(z.literal("")),
+    manager_email: z.string().email("Email non valida.").optional().or(z.literal("")),
     is_privileged: z.enum(["true", "false"]),
     status: z.enum(["active", "inactive"]),
 })
@@ -48,6 +49,7 @@ interface PersonDialogProps {
 }
 
 export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }: PersonDialogProps) {
+    const { t } = useTranslation()
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -92,9 +94,9 @@ export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                    <DialogTitle>{person ? "Edit Person" : "Add New Person"}</DialogTitle>
+                    <DialogTitle>{t(person ? "personDialog.editTitle" : "personDialog.addTitle")}</DialogTitle>
                     <DialogDescription>
-                        {person ? "Update the person's details." : "Add a new person to the directory."}
+                        {t(person ? "personDialog.editDescription" : "personDialog.addDescription")}
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -105,9 +107,9 @@ export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }
                                 name="full_name"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Full Name</FormLabel>
+                                        <FormLabel>{t("personDialog.fullName")}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="John Doe" {...field} />
+                                            <Input placeholder={t("personDialog.fullNamePlaceholder")} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -118,9 +120,9 @@ export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }
                                 name="email"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Email</FormLabel>
+                                        <FormLabel>{t("personDialog.email")}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="john@example.com" {...field} />
+                                            <Input placeholder={t("personDialog.emailPlaceholder")} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -133,9 +135,9 @@ export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }
                                 name="department"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Department</FormLabel>
+                                        <FormLabel>{t("personDialog.department")}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="Engineering" {...field} />
+                                            <Input placeholder="IT" {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -146,9 +148,9 @@ export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }
                                 name="job_title"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Job Title</FormLabel>
+                                        <FormLabel>{t("personDialog.jobTitle")}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="Software Engineer" {...field} />
+                                            <Input placeholder={t("personDialog.jobTitlePlaceholder")} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -160,9 +162,9 @@ export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }
                             name="manager_email"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Manager Email</FormLabel>
+                                    <FormLabel>{t("personDialog.managerEmail")}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="manager@example.com" {...field} />
+                                        <Input placeholder={t("personDialog.managerEmailPlaceholder")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -174,16 +176,16 @@ export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }
                                 name="status"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Status</FormLabel>
+                                        <FormLabel>{t("personDialog.status")}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select status" />
+                                                    <SelectValue placeholder={t("personDialog.statusPlaceholder")} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="active">Active</SelectItem>
-                                                <SelectItem value="inactive">Inactive</SelectItem>
+                                                <SelectItem value="active">{t("personDialog.statusActive")}</SelectItem>
+                                                <SelectItem value="inactive">{t("personDialog.statusInactive")}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -195,7 +197,7 @@ export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }
                                 name="is_privileged"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Privileged</FormLabel>
+                                        <FormLabel>{t("personDialog.privileged")}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
@@ -203,8 +205,8 @@ export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="true">Yes</SelectItem>
-                                                <SelectItem value="false">No</SelectItem>
+                                                <SelectItem value="true">{t("personDialog.yes")}</SelectItem>
+                                                <SelectItem value="false">{t("personDialog.no")}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -214,10 +216,10 @@ export function PersonDialog({ open, onOpenChange, person, onSubmit, isLoading }
                         </div>
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                                Cancel
+                                {t("common.actions.cancel")}
                             </Button>
                             <Button type="submit" disabled={isLoading}>
-                                {isLoading ? "Saving..." : "Save Person"}
+                                {isLoading ? t("common.states.saving") : t("personDialog.savePerson")}
                             </Button>
                         </DialogFooter>
                     </form>

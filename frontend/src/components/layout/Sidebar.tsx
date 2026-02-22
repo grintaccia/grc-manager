@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -50,62 +51,63 @@ interface NavSection {
 const navSections: NavSection[] = [
     {
         items: [
-            { name: 'Dashboard', href: '/', icon: LayoutDashboard },
+            { name: 'nav.items.dashboard', href: '/', icon: LayoutDashboard },
         ],
     },
     {
-        label: 'ISMS Core',
+        label: 'nav.sections.ismsCore',
         items: [
-            { name: 'Controls', href: '/controls', icon: ShieldCheck },
-            { name: 'Evidence', href: '/evidence', icon: FileSearch },
-            { name: 'Risks', href: '/risks', icon: AlertTriangle },
-            { name: 'Assets', href: '/assets', icon: Package },
-            { name: 'Documents', href: '/documents', icon: FileText },
-            { name: 'SoA', href: '/soa', icon: ClipboardList },
+            { name: 'nav.items.controls', href: '/controls', icon: ShieldCheck },
+            { name: 'nav.items.evidence', href: '/evidence', icon: FileSearch },
+            { name: 'nav.items.risks', href: '/risks', icon: AlertTriangle },
+            { name: 'nav.items.assets', href: '/assets', icon: Package },
+            { name: 'nav.items.documents', href: '/documents', icon: FileText },
+            { name: 'nav.items.soa', href: '/soa', icon: ClipboardList },
         ],
     },
     {
-        label: 'Organization',
+        label: 'nav.sections.organization',
         items: [
-            { name: 'People', href: '/people', icon: Users },
-            { name: 'Vendors', href: '/vendors', icon: Briefcase },
-            { name: 'Training', href: '/training', icon: BookOpenCheck },
+            { name: 'nav.items.people', href: '/people', icon: Users },
+            { name: 'nav.items.vendors', href: '/vendors', icon: Briefcase },
+            { name: 'nav.items.training', href: '/training', icon: BookOpenCheck },
         ],
     },
     {
-        label: 'Audit & Compliance',
+        label: 'nav.sections.auditCompliance',
         items: [
-            { name: 'Audits', href: '/audits', icon: ClipboardCheck },
-            { name: 'Non-Conformities', href: '/non-conformities', icon: AlertOctagon },
-            { name: 'Incidents', href: '/incidents', icon: Flame },
-            { name: 'Business Continuity', href: '/business-continuity', icon: ShieldAlert },
-            { name: 'Management Reviews', href: '/management-reviews', icon: BookOpen },
-            { name: 'Gap Analysis', href: '/gap-analysis', icon: Radar },
-            { name: 'Timeline', href: '/timeline', icon: Milestone },
+            { name: 'nav.items.audits', href: '/audits', icon: ClipboardCheck },
+            { name: 'nav.items.nonConformities', href: '/non-conformities', icon: AlertOctagon },
+            { name: 'nav.items.incidents', href: '/incidents', icon: Flame },
+            { name: 'nav.items.businessContinuity', href: '/business-continuity', icon: ShieldAlert },
+            { name: 'nav.items.managementReviews', href: '/management-reviews', icon: BookOpen },
+            { name: 'nav.items.gapAnalysis', href: '/gap-analysis', icon: Radar },
+            { name: 'nav.items.certificationGuide', href: '/certification-guide', icon: Milestone },
         ],
     },
     {
-        label: 'Tools',
+        label: 'nav.sections.tools',
         items: [
-            { name: 'Policy Drafter', href: '/policy-drafter', icon: Wand2 },
-            { name: 'Reports', href: '/reports', icon: FileBarChart },
-            { name: 'Knowledge Base', href: '/guide', icon: GraduationCap },
+            { name: 'nav.items.policyDrafter', href: '/policy-drafter', icon: Wand2 },
+            { name: 'nav.items.reports', href: '/reports', icon: FileBarChart },
+            { name: 'nav.items.knowledgeBase', href: '/guide', icon: GraduationCap },
         ],
     },
 ];
 
 const settingsSubNav = [
-    { name: 'General', href: '/settings/general' },
-    { name: 'Integrations', href: '/settings/integrations', adminOnly: true },
-    { name: 'Security', href: '/settings/security', adminOnly: true },
-    { name: 'User Management', href: '/users', adminOnly: true },
-    { name: 'Risk Categories', href: '/settings/risk-categories' },
-    { name: 'Risk Owners', href: '/settings/risk-owners' },
-    { name: 'CSV Import', href: '/import' },
-    { name: 'Backup & Export', href: '/backup' },
+    { name: 'nav.items.general', href: '/settings/general' },
+    { name: 'nav.items.integrations', href: '/settings/integrations', adminOnly: true },
+    { name: 'nav.items.security', href: '/settings/security', adminOnly: true },
+    { name: 'nav.items.userManagement', href: '/users', adminOnly: true },
+    { name: 'nav.items.riskCategories', href: '/settings/risk-categories' },
+    { name: 'nav.items.riskOwners', href: '/settings/risk-owners' },
+    { name: 'nav.items.csvImport', href: '/import' },
+    { name: 'nav.items.backup', href: '/backup' },
 ];
 
 export function Sidebar() {
+    const { t } = useTranslation()
     const location = useLocation()
     const queryClient = useQueryClient()
     const { user } = useAuth()
@@ -123,10 +125,10 @@ export function Sidebar() {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['onboarding-status'] })
-            toast.success('Setup wizard will appear on next page load.')
+            toast.success(t('nav.onboarding.resetSuccess'))
         },
         onError: () => {
-            toast.error('Failed to reset onboarding.')
+            toast.error(t('nav.onboarding.resetError'))
         },
     })
 
@@ -143,7 +145,7 @@ export function Sidebar() {
                     <div key={sIdx} className={cn(section.label && "mt-4")}>
                         {section.label && (
                             <div className="px-3 mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
-                                {section.label}
+                                {t(section.label)}
                             </div>
                         )}
                         <div className="space-y-0.5">
@@ -162,7 +164,7 @@ export function Sidebar() {
                                     }
                                 >
                                     <item.icon className="h-4 w-4" />
-                                    {item.name}
+                                    {t(item.name)}
                                 </NavLink>
                             ))}
                         </div>
@@ -179,7 +181,7 @@ export function Sidebar() {
                         )}
                     >
                         <Settings className="h-4 w-4" />
-                        <span className="flex-1">Settings</span>
+                        <span className="flex-1">{t('nav.sections.settings')}</span>
                         <ChevronDown className={cn("h-3 w-3 transition-transform", settingsOpen && "rotate-180")} />
                     </button>
                     {settingsOpen && (
@@ -197,7 +199,7 @@ export function Sidebar() {
                                         )
                                     }
                                 >
-                                    {item.name}
+                                    {t(item.name)}
                                 </NavLink>
                             ))}
                             <button
@@ -206,7 +208,7 @@ export function Sidebar() {
                                 className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground w-full text-left"
                             >
                                 <RotateCcw className="h-3 w-3" />
-                                Re-run Setup Wizard
+                                {t('nav.items.rerunWizard')}
                             </button>
                         </div>
                     )}

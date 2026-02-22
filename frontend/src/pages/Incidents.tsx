@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from 'react-i18next'
 import { api } from "@/lib/api"
 import { Incident, IncidentStatus, IncidentSeverity, IncidentCategory } from "@/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,9 +13,9 @@ import { format } from "date-fns"
 import IncidentDialog from "@/components/incidents/IncidentDialog"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 import { HelpTooltip } from "@/components/help/HelpTooltip"
-import { tooltips } from "@/data/helpContent"
+import { getTooltips } from "@/data/helpContent"
 
 const ALL_STATUSES: IncidentStatus[] = ["REPORTED", "INVESTIGATING", "CONTAINED", "RESOLVED", "CLOSED"]
 const ALL_SEVERITIES: IncidentSeverity[] = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
@@ -24,32 +25,33 @@ const ALL_CATEGORIES: IncidentCategory[] = [
 ]
 
 const statusConfig: Record<IncidentStatus, { label: string; color: string }> = {
-    REPORTED: { label: "Segnalato", color: "bg-blue-500" },
-    INVESTIGATING: { label: "In Indagine", color: "bg-orange-500" },
-    CONTAINED: { label: "Contenuto", color: "bg-yellow-500" },
-    RESOLVED: { label: "Risolto", color: "bg-green-500" },
-    CLOSED: { label: "Chiuso", color: "bg-gray-500" },
+    REPORTED: { label: "incidents.statusLabels.reported", color: "bg-blue-500" },
+    INVESTIGATING: { label: "incidents.statusLabels.investigating", color: "bg-orange-500" },
+    CONTAINED: { label: "incidents.statusLabels.contained", color: "bg-yellow-500" },
+    RESOLVED: { label: "incidents.statusLabels.resolved", color: "bg-green-500" },
+    CLOSED: { label: "incidents.statusLabels.closed", color: "bg-gray-500" },
 }
 
 const severityConfig: Record<IncidentSeverity, { label: string; color: string }> = {
-    LOW: { label: "Basso", color: "bg-green-500" },
-    MEDIUM: { label: "Medio", color: "bg-yellow-500" },
-    HIGH: { label: "Alto", color: "bg-orange-500" },
-    CRITICAL: { label: "Critico", color: "bg-red-600" },
+    LOW: { label: "incidents.severityLabels.low", color: "bg-green-500" },
+    MEDIUM: { label: "incidents.severityLabels.medium", color: "bg-yellow-500" },
+    HIGH: { label: "incidents.severityLabels.high", color: "bg-orange-500" },
+    CRITICAL: { label: "incidents.severityLabels.critical", color: "bg-red-600" },
 }
 
 const categoryConfig: Record<IncidentCategory, string> = {
-    DATA_BREACH: "Data Breach",
-    MALWARE: "Malware",
-    UNAUTHORIZED_ACCESS: "Accesso Non Autorizzato",
-    PHYSICAL: "Sicurezza Fisica",
-    SERVICE_DISRUPTION: "Interruzione Servizio",
-    SOCIAL_ENGINEERING: "Social Engineering",
-    POLICY_VIOLATION: "Violazione Policy",
-    OTHER: "Altro",
+    DATA_BREACH: "incidents.categoryLabels.dataBreach",
+    MALWARE: "incidents.categoryLabels.malware",
+    UNAUTHORIZED_ACCESS: "incidents.categoryLabels.unauthorizedAccess",
+    PHYSICAL: "incidents.categoryLabels.physical",
+    SERVICE_DISRUPTION: "incidents.categoryLabels.serviceDisruption",
+    SOCIAL_ENGINEERING: "incidents.categoryLabels.socialEngineering",
+    POLICY_VIOLATION: "incidents.categoryLabels.policyViolation",
+    OTHER: "incidents.categoryLabels.other",
 }
 
 export default function Incidents() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [statusFilter, setStatusFilter] = useState<IncidentStatus | null>(null)
     const [severityFilter, setSeverityFilter] = useState<IncidentSeverity | null>(null)
@@ -82,10 +84,10 @@ export default function Incidents() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["incidents"] })
             setDialogOpen(false)
-            toast.success("Incidente creato")
+            toast.success(t("incidents.toast.created"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nella creazione dell'incidente")
+            toast.error(error.response?.data?.detail || t("incidents.toast.createError"))
         }
     })
 
@@ -97,10 +99,10 @@ export default function Incidents() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["incidents"] })
             setDialogOpen(false)
-            toast.success("Incidente aggiornato")
+            toast.success(t("incidents.toast.updated"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nell'aggiornamento dell'incidente")
+            toast.error(error.response?.data?.detail || t("incidents.toast.updateError"))
         }
     })
 
@@ -111,10 +113,10 @@ export default function Incidents() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["incidents"] })
             setIncidentToDelete(null)
-            toast.success("Incidente eliminato")
+            toast.success(t("incidents.toast.deleted"))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Errore nell'eliminazione dell'incidente")
+            toast.error(error.response?.data?.detail || t("incidents.toast.deleteError"))
             setIncidentToDelete(null)
         }
     })
@@ -161,60 +163,60 @@ export default function Incidents() {
     }
     allIncidents?.forEach(i => { statusCounts[i.status]++ })
 
-    if (isLoading) return <div className="p-8">Caricamento incidenti...</div>
+    if (isLoading) return <div className="p-8">{t("incidents.loading")}</div>
 
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h2 className="text-3xl font-bold tracking-tight">Incident Register</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t("incidents.title")}</h2>
                 <Button onClick={openCreateDialog}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Nuovo Incidente
+                    {t("incidents.newButton")}
                 </Button>
             </div>
 
-            <PageHelp content={pageHelp['incidents']} pageKey="incidents" />
+            <PageHelp content={getPageHelp()['incidents']} pageKey="incidents" />
 
             {/* KPI Cards */}
             <div className="grid gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Totale Incidenti</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("incidents.kpi.totalTitle")}</CardTitle>
                         <Flame className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{totalIncidents}</div>
-                        <p className="text-xs text-muted-foreground">Tutti gli incidenti registrati</p>
+                        <p className="text-xs text-muted-foreground">{t("incidents.kpi.totalDesc")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Attivi</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("incidents.kpi.activeTitle")}</CardTitle>
                         <Clock className="h-4 w-4 text-orange-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-orange-600">{activeCount}</div>
-                        <p className="text-xs text-muted-foreground">Richiedono attenzione</p>
+                        <p className="text-xs text-muted-foreground">{t("incidents.kpi.activeDesc")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Critici / Alti</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("incidents.kpi.criticalTitle")}</CardTitle>
                         <AlertTriangle className="h-4 w-4 text-red-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-red-600">{criticalCount}</div>
-                        <p className="text-xs text-muted-foreground">Severita' alta o critica</p>
+                        <p className="text-xs text-muted-foreground">{t("incidents.kpi.criticalDesc")}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Risolti</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t("incidents.kpi.resolvedTitle")}</CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-green-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-green-600">{resolvedCount}</div>
-                        <p className="text-xs text-muted-foreground">Risolti o chiusi</p>
+                        <p className="text-xs text-muted-foreground">{t("incidents.kpi.resolvedDesc")}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -224,8 +226,8 @@ export default function Incidents() {
                 <CardHeader className="pb-3">
                     <CardTitle className="text-sm font-medium">
                         <span className="inline-flex items-center gap-1">
-                            Pipeline Incidenti
-                            <HelpTooltip text={tooltips['incidents.workflow']?.text || "Workflow di gestione incidenti"} />
+                            {t("incidents.pipeline.title")}
+                            <HelpTooltip text={getTooltips()['incidents.workflow']?.text || t("incidents.pipeline.tooltipFallback")} />
                         </span>
                     </CardTitle>
                 </CardHeader>
@@ -245,7 +247,7 @@ export default function Incidents() {
                                         }`}
                                     >
                                         <div className="text-lg font-bold">{count}</div>
-                                        <div className="text-[10px] font-medium">{config.label}</div>
+                                        <div className="text-[10px] font-medium">{t(config.label)}</div>
                                     </button>
                                     {idx < ALL_STATUSES.length - 1 && (
                                         <span className="text-muted-foreground text-xs">&rarr;</span>
@@ -260,13 +262,13 @@ export default function Incidents() {
             {/* Filters */}
             <div className="flex flex-wrap gap-4">
                 <div className="flex gap-2 items-center">
-                    <span className="text-sm text-muted-foreground">Severita':</span>
+                    <span className="text-sm text-muted-foreground">{t("incidents.filters.severity")}:</span>
                     <Badge
                         variant={severityFilter === null ? "default" : "outline"}
                         className="cursor-pointer"
                         onClick={() => setSeverityFilter(null)}
                     >
-                        Tutti
+                        {t("incidents.filters.allMasc")}
                     </Badge>
                     {ALL_SEVERITIES.map(sev => (
                         <Badge
@@ -275,18 +277,18 @@ export default function Incidents() {
                             className="cursor-pointer"
                             onClick={() => setSeverityFilter(severityFilter === sev ? null : sev)}
                         >
-                            {severityConfig[sev].label}
+                            {t(severityConfig[sev].label)}
                         </Badge>
                     ))}
                 </div>
                 <div className="flex gap-2 items-center">
-                    <span className="text-sm text-muted-foreground">Categoria:</span>
+                    <span className="text-sm text-muted-foreground">{t("incidents.filters.category")}:</span>
                     <Badge
                         variant={categoryFilter === null ? "default" : "outline"}
                         className="cursor-pointer"
                         onClick={() => setCategoryFilter(null)}
                     >
-                        Tutte
+                        {t("incidents.filters.allFem")}
                     </Badge>
                     {ALL_CATEGORIES.map(cat => (
                         <Badge
@@ -295,7 +297,7 @@ export default function Incidents() {
                             className="cursor-pointer"
                             onClick={() => setCategoryFilter(categoryFilter === cat ? null : cat)}
                         >
-                            {categoryConfig[cat]}
+                            {t(categoryConfig[cat])}
                         </Badge>
                     ))}
                 </div>
@@ -304,30 +306,30 @@ export default function Incidents() {
             {/* Incidents Table */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Registro Incidenti</CardTitle>
+                    <CardTitle>{t("incidents.tableTitle")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-[90px]">INC #</TableHead>
-                                <TableHead>Titolo</TableHead>
-                                <TableHead>Categoria</TableHead>
+                                <TableHead className="w-[90px]">{t("incidents.table.incNumber")}</TableHead>
+                                <TableHead>{t("incidents.table.title")}</TableHead>
+                                <TableHead>{t("incidents.table.category")}</TableHead>
                                 <TableHead>
                                     <span className="inline-flex items-center gap-1">
-                                        Severita'
-                                        <HelpTooltip text={tooltips['incidents.severity']?.text || "Severita' dell'incidente"} />
+                                        {t("incidents.table.severity")}
+                                        <HelpTooltip text={getTooltips()['incidents.severity']?.text || t("incidents.table.severityTooltipFallback")} />
                                     </span>
                                 </TableHead>
                                 <TableHead>
                                     <span className="inline-flex items-center gap-1">
-                                        Stato
-                                        <HelpTooltip text={tooltips['incidents.workflow']?.text || "Workflow incidenti"} />
+                                        {t("incidents.table.status")}
+                                        <HelpTooltip text={getTooltips()['incidents.workflow']?.text || t("incidents.table.statusTooltipFallback")} />
                                     </span>
                                 </TableHead>
-                                <TableHead>Assegnato a</TableHead>
-                                <TableHead>Segnalato il</TableHead>
-                                <TableHead className="text-right">Azioni</TableHead>
+                                <TableHead>{t("incidents.table.assignedTo")}</TableHead>
+                                <TableHead>{t("incidents.table.reportedAt")}</TableHead>
+                                <TableHead className="text-right">{t("incidents.table.actions")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -345,16 +347,16 @@ export default function Incidents() {
                                         )}
                                     </TableCell>
                                     <TableCell>
-                                        <span className="text-xs">{categoryConfig[inc.category] || inc.category}</span>
+                                        <span className="text-xs">{t(categoryConfig[inc.category]) || inc.category}</span>
                                     </TableCell>
                                     <TableCell>
                                         <Badge className={`${severityConfig[inc.severity]?.color || "bg-gray-500"} text-white border-0 text-[10px]`}>
-                                            {severityConfig[inc.severity]?.label || inc.severity}
+                                            {t(severityConfig[inc.severity]?.label || inc.severity)}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>
                                         <Badge className={`${statusConfig[inc.status]?.color || "bg-gray-500"} text-white border-0 text-[10px]`}>
-                                            {statusConfig[inc.status]?.label || inc.status}
+                                            {t(statusConfig[inc.status]?.label || inc.status)}
                                         </Badge>
                                     </TableCell>
                                     <TableCell className="text-sm text-muted-foreground">
@@ -392,7 +394,7 @@ export default function Incidents() {
                             {(!incidents || incidents.length === 0) && (
                                 <TableRow>
                                     <TableCell colSpan={8} className="text-center py-10 text-muted-foreground">
-                                        Nessun incidente registrato. Segnala il tuo primo incidente per tracciarne la gestione.
+                                        {t("incidents.emptyState")}
                                     </TableCell>
                                 </TableRow>
                             )}
@@ -415,17 +417,17 @@ export default function Incidents() {
                 <Dialog open={incidentToDelete !== null} onOpenChange={(open: boolean) => !open && setIncidentToDelete(null)}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Elimina Incidente</DialogTitle>
+                            <DialogTitle>{t("incidents.deleteDialog.title")}</DialogTitle>
                             <DialogDescription>
-                                Sei sicuro di voler eliminare questo incidente? L'azione non puo' essere annullata.
+                                {t("incidents.deleteDialog.description")}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setIncidentToDelete(null)}>
-                                Annulla
+                                {t("incidents.deleteDialog.cancel")}
                             </Button>
                             <Button variant="destructive" onClick={confirmDelete} disabled={deleteMutation.isPending}>
-                                {deleteMutation.isPending ? "Eliminazione..." : "Elimina"}
+                                {deleteMutation.isPending ? t("incidents.deleteDialog.deleting") : t("incidents.deleteDialog.confirm")}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

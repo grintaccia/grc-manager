@@ -1,4 +1,5 @@
 import { useState, useRef } from "react"
+import { useTranslation } from "react-i18next"
 import { useQuery, useMutation } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -21,28 +22,28 @@ import { toast } from "sonner"
 
 // ── Module display labels ─────────────────────────────────────────────
 const MODULE_LABELS: Record<string, string> = {
-    assets: "Assets",
-    controls: "Controls (Annex A)",
-    risks: "Risks",
-    risk_categories: "Risk Categories",
-    risk_owners: "Risk Owners",
-    evidence: "Evidence",
-    people: "People",
-    vendors: "Vendors",
-    documents: "Documents",
-    soa_entries: "Statement of Applicability",
-    audits: "Audits",
-    audit_findings: "Audit Findings",
-    non_conformities: "Non-Conformities",
-    incidents: "Incidents",
-    bcp_scenarios: "BCP Scenarios",
-    training_records: "Training Records",
-    management_reviews: "Management Reviews",
-    gap_assessments: "Gap Assessments",
-    activity_log: "Activity Log",
-    compliance_milestones: "Compliance Milestones",
-    organization_settings: "Organization Settings",
-    control_guidance: "Control Guidance",
+    assets: "backup.moduleAssets",
+    controls: "backup.moduleControls",
+    risks: "backup.moduleRisks",
+    risk_categories: "backup.moduleRiskCategories",
+    risk_owners: "backup.moduleRiskOwners",
+    evidence: "backup.moduleEvidence",
+    people: "backup.modulePeople",
+    vendors: "backup.moduleVendors",
+    documents: "backup.moduleDocuments",
+    soa_entries: "backup.moduleSoaEntries",
+    audits: "backup.moduleAudits",
+    audit_findings: "backup.moduleAuditFindings",
+    non_conformities: "backup.moduleNonConformities",
+    incidents: "backup.moduleIncidents",
+    bcp_scenarios: "backup.moduleBcpScenarios",
+    training_records: "backup.moduleTrainingRecords",
+    management_reviews: "backup.moduleManagementReviews",
+    gap_assessments: "backup.moduleGapAssessments",
+    activity_log: "backup.moduleActivityLog",
+    compliance_milestones: "backup.moduleComplianceMilestones",
+    organization_settings: "backup.moduleOrganizationSettings",
+    control_guidance: "backup.moduleControlGuidance",
 }
 
 function downloadBlob(data: Blob, filename: string) {
@@ -57,6 +58,7 @@ function downloadBlob(data: Blob, filename: string) {
 }
 
 export default function Backup() {
+    const { t } = useTranslation()
     const [importResult, setImportResult] = useState<any>(null)
     const [importFile, setImportFile] = useState<File | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
@@ -84,8 +86,8 @@ export default function Backup() {
             const filename = match ? match[1] : `grc_backup_${Date.now()}.json`
             downloadBlob(new Blob([res.data]), filename)
         },
-        onSuccess: () => toast.success("Full backup exported successfully"),
-        onError: () => toast.error("Failed to export backup"),
+        onSuccess: () => toast.success(t("backup.exportAllSuccess")),
+        onError: () => toast.error(t("backup.exportAllError")),
     })
 
     const exportModuleMutation = useMutation({
@@ -96,8 +98,8 @@ export default function Backup() {
             const filename = match ? match[1] : `grc_${moduleName}_${Date.now()}.json`
             downloadBlob(new Blob([res.data]), filename)
         },
-        onSuccess: () => toast.success("Module exported successfully"),
-        onError: () => toast.error("Failed to export module"),
+        onSuccess: () => toast.success(t("backup.exportModuleSuccess")),
+        onError: () => toast.error(t("backup.exportModuleError")),
     })
 
     const dbDumpMutation = useMutation({
@@ -108,8 +110,8 @@ export default function Backup() {
             const filename = match ? match[1] : `grc_db_dump_${Date.now()}.sql`
             downloadBlob(new Blob([res.data]), filename)
         },
-        onSuccess: () => toast.success("Database dump downloaded successfully"),
-        onError: () => toast.error("Failed to create database dump"),
+        onSuccess: () => toast.success(t("backup.dbDumpSuccess")),
+        onError: () => toast.error(t("backup.dbDumpError")),
     })
 
     // ── Import mutation ───────────────────────────────────────────────
@@ -130,15 +132,15 @@ export default function Backup() {
             )
             const hasErrors = Object.keys(data.results.errors || {}).length > 0
             if (totalImported > 0 && !hasErrors) {
-                toast.success(`Successfully imported ${totalImported} records`)
+                toast.success(t("backup.importSuccessCount", { count: totalImported }))
             } else if (totalImported > 0) {
-                toast.warning(`Imported ${totalImported} records with some errors`)
+                toast.warning(t("backup.importWarningCount", { count: totalImported }))
             } else {
-                toast.error("No records imported")
+                toast.error(t("backup.importNone"))
             }
         },
         onError: (err: any) => {
-            const detail = err?.response?.data?.detail || "Import failed"
+            const detail = err?.response?.data?.detail || t("backup.importFailed")
             toast.error(detail)
         },
     })
@@ -166,15 +168,15 @@ export default function Backup() {
 
     return (
         <div className="space-y-6">
-            {/* Header */}
+            {/* Intestazione */}
             <div>
-                <h1 className="text-2xl font-bold">Backup & Data Portability</h1>
+                <h1 className="text-2xl font-bold">{t("backup.title")}</h1>
                 <p className="text-muted-foreground">
-                    Export, import, and backup your GRC data. Supports application-level JSON and full database dumps.
+                    {t("backup.subtitle")}
                 </p>
             </div>
 
-            {/* Overview Stats */}
+            {/* Statistiche Generali */}
             <div className="grid gap-4 md:grid-cols-3">
                 <Card>
                     <CardContent className="pt-6">
@@ -184,7 +186,7 @@ export default function Backup() {
                             </div>
                             <div>
                                 <div className="text-2xl font-bold">{modulesLoading ? "..." : totalRecords}</div>
-                                <div className="text-sm text-muted-foreground">Total records</div>
+                                <div className="text-sm text-muted-foreground">{t("backup.totalRecords")}</div>
                             </div>
                         </div>
                     </CardContent>
@@ -197,7 +199,7 @@ export default function Backup() {
                             </div>
                             <div>
                                 <div className="text-2xl font-bold">{modulesLoading ? "..." : Object.keys(modulesData || {}).length}</div>
-                                <div className="text-sm text-muted-foreground">Modules available</div>
+                                <div className="text-sm text-muted-foreground">{t("backup.availableModules")}</div>
                             </div>
                         </div>
                     </CardContent>
@@ -210,7 +212,7 @@ export default function Backup() {
                             </div>
                             <div>
                                 <div className="text-2xl font-bold">JSON + SQL</div>
-                                <div className="text-sm text-muted-foreground">Export formats</div>
+                                <div className="text-sm text-muted-foreground">{t("backup.exportFormats")}</div>
                             </div>
                         </div>
                     </CardContent>
@@ -218,29 +220,29 @@ export default function Backup() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-                {/* ── Full Export ─────────────────────────────────────── */}
+                {/* ── Export Completo ─────────────────────────────────────── */}
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <FileDown className="h-5 w-5" />
-                            Full Application Export
+                            {t("backup.fullExportTitle")}
                         </CardTitle>
                         <CardDescription>
-                            Export all modules as a single JSON file. Re-importable into any GRC Manager instance.
+                            {t("backup.fullExportDescription")}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="bg-muted/50 rounded-lg p-4 text-sm space-y-1">
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Format</span>
+                                <span className="text-muted-foreground">{t("backup.labelFormat")}</span>
                                 <span className="font-medium">JSON</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Modules</span>
+                                <span className="text-muted-foreground">{t("backup.labelModules")}</span>
                                 <span className="font-medium">{Object.keys(modulesData || {}).length}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Records</span>
+                                <span className="text-muted-foreground">{t("backup.labelRecords")}</span>
                                 <span className="font-medium">{totalRecords}</span>
                             </div>
                         </div>
@@ -254,7 +256,7 @@ export default function Backup() {
                             ) : (
                                 <Download className="w-4 h-4 mr-2" />
                             )}
-                            Export All Data (JSON)
+                            {t("backup.exportAllButton")}
                         </Button>
                     </CardContent>
                 </Card>
@@ -264,24 +266,24 @@ export default function Backup() {
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <HardDrive className="h-5 w-5" />
-                            Database Dump (pg_dump)
+                            {t("backup.dbDumpTitle")}
                         </CardTitle>
                         <CardDescription>
-                            Full PostgreSQL dump for disaster recovery. Includes schema + data. Restore with psql or pg_restore.
+                            {t("backup.dbDumpDescription")}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="bg-muted/50 rounded-lg p-4 text-sm space-y-1">
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Format</span>
-                                <span className="font-medium">SQL (plain text)</span>
+                                <span className="text-muted-foreground">{t("backup.labelFormat")}</span>
+                                <span className="font-medium">{t("backup.sqlText")}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Includes</span>
-                                <span className="font-medium">Schema + Data</span>
+                                <span className="text-muted-foreground">{t("backup.labelIncludes")}</span>
+                                <span className="font-medium">{t("backup.schemaAndData")}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Restore</span>
+                                <span className="text-muted-foreground">{t("backup.labelRestore")}</span>
                                 <span className="font-medium font-mono text-xs">psql -f dump.sql</span>
                             </div>
                         </div>
@@ -296,27 +298,27 @@ export default function Backup() {
                             ) : (
                                 <Database className="w-4 h-4 mr-2" />
                             )}
-                            Download Database Dump (SQL)
+                            {t("backup.downloadDumpButton")}
                         </Button>
                     </CardContent>
                 </Card>
             </div>
 
-            {/* ── Module-Level Export ────────────────────────────────── */}
+            {/* ── Export per Modulo ────────────────────────────────── */}
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <FileJson className="h-5 w-5" />
-                        Export by Module
+                        {t("backup.exportByModuleTitle")}
                     </CardTitle>
                     <CardDescription>
-                        Export individual modules. Useful for sharing specific data or partial backups.
+                        {t("backup.exportByModuleDescription")}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                         {modulesData && Object.entries(modulesData)
-                            .sort(([a], [b]) => (MODULE_LABELS[a] || a).localeCompare(MODULE_LABELS[b] || b))
+                                    .sort(([a], [b]) => t(MODULE_LABELS[a] || a).localeCompare(t(MODULE_LABELS[b] || b)))
                             .map(([name, count]) => (
                                 <div
                                     key={name}
@@ -324,9 +326,9 @@ export default function Backup() {
                                 >
                                     <div className="min-w-0">
                                         <div className="text-sm font-medium truncate">
-                                            {MODULE_LABELS[name] || name}
+                                            {t(MODULE_LABELS[name] || name)}
                                         </div>
-                                        <div className="text-xs text-muted-foreground">{count} records</div>
+                                        <div className="text-xs text-muted-foreground">{count} {t("backup.record")}</div>
                                     </div>
                                     <Button
                                         variant="ghost"
@@ -342,23 +344,22 @@ export default function Backup() {
                 </CardContent>
             </Card>
 
-            {/* ── Import ────────────────────────────────────────────── */}
+            {/* ── Importa ────────────────────────────────────────────── */}
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <Upload className="h-5 w-5" />
-                        Import Backup
+                        {t("backup.importTitle")}
                     </CardTitle>
                     <CardDescription>
-                        Restore data from a JSON backup file. Existing records are updated, new records are inserted (UPSERT).
-                        Admin access required.
+                        {t("backup.importDescription")}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex items-center gap-2 p-3 rounded-lg bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800">
                         <AlertTriangle className="h-4 w-4 text-yellow-600 shrink-0" />
                         <p className="text-sm text-yellow-700 dark:text-yellow-400">
-                            Importing data will overwrite existing records with matching IDs. Make a backup first.
+                            {t("backup.importWarning")}
                         </p>
                     </div>
 
@@ -375,7 +376,7 @@ export default function Backup() {
                             onClick={() => fileInputRef.current?.click()}
                         >
                             <FileJson className="w-4 h-4 mr-2" />
-                            Select JSON File
+                            {t("backup.selectFileButton")}
                         </Button>
                         {importFile && (
                             <div className="flex items-center gap-2 text-sm">
@@ -402,25 +403,25 @@ export default function Backup() {
                             ) : (
                                 <Upload className="w-4 h-4 mr-2" />
                             )}
-                            Import Data
+                            {t("backup.importDataButton")}
                         </Button>
                     )}
 
-                    {/* Import Results */}
+                    {/* Risultati Importazione */}
                     {importResult && (
                         <div className="space-y-3">
                             <div className="flex items-center gap-2 text-sm font-medium">
                                 <CheckCircle2 className="h-4 w-4 text-green-600" />
-                                Import completed
+                                {t("backup.importComplete")}
                             </div>
 
                             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                                 {Object.entries(importResult.results.imported as Record<string, number>)
                                     .filter(([, count]) => (count as number) > 0)
-                                    .sort(([a], [b]) => (MODULE_LABELS[a] || a).localeCompare(MODULE_LABELS[b] || b))
+                            .sort(([a], [b]) => t(MODULE_LABELS[a] || a).localeCompare(t(MODULE_LABELS[b] || b)))
                                     .map(([name, count]) => (
                                         <div key={name} className="flex items-center justify-between p-2 rounded border">
-                                            <span className="text-sm">{MODULE_LABELS[name] || name}</span>
+                                            <span className="text-sm">{t(MODULE_LABELS[name] || name)}</span>
                                             <Badge variant="secondary">{count as number}</Badge>
                                         </div>
                                     ))}
@@ -429,12 +430,12 @@ export default function Backup() {
                             {Object.keys(importResult.results.errors || {}).length > 0 && (
                                 <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800">
                                     <div className="text-sm font-medium text-red-700 dark:text-red-400 mb-1">
-                                        Errors during import
+                                        {t("backup.importErrors")}
                                     </div>
                                     {Object.entries(importResult.results.errors as Record<string, string[]>).map(
                                         ([module, errors]) => (
                                             <div key={module} className="text-xs text-red-600 dark:text-red-400 mt-1">
-                                                <span className="font-medium">{MODULE_LABELS[module] || module}:</span>{" "}
+                                                <span className="font-medium">{t(MODULE_LABELS[module] || module)}:</span>{" "}
                                                 {Array.isArray(errors) ? errors.join("; ") : String(errors)}
                                             </div>
                                         )
@@ -443,7 +444,7 @@ export default function Backup() {
                             )}
 
                             <Button variant="outline" onClick={clearImport} className="w-full">
-                                Import Another File
+                                {t("backup.importAnotherFile")}
                             </Button>
                         </div>
                     )}

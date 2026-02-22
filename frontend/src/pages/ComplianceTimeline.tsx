@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { ComplianceMilestone, MilestoneStatus, TimelineSummary } from '@/types';
@@ -35,20 +36,20 @@ import {
     Calendar,
 } from 'lucide-react';
 import { PageHelp } from '@/components/help/PageHelp';
-import { pageHelp } from '@/data/helpContent';
+import { getPageHelp } from '@/data/helpContent';
 
 // ── Helpers ─────────────────────────────────────────────────────────
 
 const STATUS_CONFIG: Record<MilestoneStatus, { label: string; color: string; icon: typeof Circle; badgeVariant: 'default' | 'secondary' | 'outline' | 'destructive' }> = {
-    NOT_STARTED: { label: 'Not Started', color: 'text-muted-foreground', icon: Circle, badgeVariant: 'outline' },
-    IN_PROGRESS: { label: 'In Progress', color: 'text-blue-600', icon: Clock, badgeVariant: 'default' },
-    COMPLETED: { label: 'Completed', color: 'text-green-600', icon: CheckCircle2, badgeVariant: 'secondary' },
-    SKIPPED: { label: 'Skipped', color: 'text-yellow-600', icon: SkipForward, badgeVariant: 'outline' },
+    NOT_STARTED: { label: 'complianceTimeline.statusLabels.notStarted', color: 'text-muted-foreground', icon: Circle, badgeVariant: 'outline' },
+    IN_PROGRESS: { label: 'complianceTimeline.statusLabels.inProgress', color: 'text-blue-600', icon: Clock, badgeVariant: 'default' },
+    COMPLETED: { label: 'complianceTimeline.statusLabels.completed', color: 'text-green-600', icon: CheckCircle2, badgeVariant: 'secondary' },
+    SKIPPED: { label: 'complianceTimeline.statusLabels.skipped', color: 'text-yellow-600', icon: SkipForward, badgeVariant: 'outline' },
 };
 
 function formatDate(dateStr?: string): string {
     if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    return new Date(dateStr).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 function toInputDate(dateStr?: string): string {
@@ -64,6 +65,7 @@ function isOverdue(m: ComplianceMilestone): boolean {
 // ── Main Component ──────────────────────────────────────────────────
 
 export default function ComplianceTimeline() {
+    const { t } = useTranslation();
     const queryClient = useQueryClient();
     const [editingMilestone, setEditingMilestone] = useState<ComplianceMilestone | null>(null);
 
@@ -78,10 +80,10 @@ export default function ComplianceTimeline() {
             api.put(`/timeline/${id}`, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['timeline'] });
-            toast.success('Milestone updated');
+            toast.success(t('complianceTimeline.toast.milestoneUpdated'));
             setEditingMilestone(null);
         },
-        onError: () => toast.error('Failed to update milestone'),
+        onError: () => toast.error(t('complianceTimeline.toast.milestoneUpdateError')),
     });
 
     // ── Quick status toggle ─────────────────────────────────────────
@@ -110,13 +112,13 @@ export default function ComplianceTimeline() {
         <div className="space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-3xl font-bold tracking-tight">Compliance Timeline</h1>
+                <h1 className="text-3xl font-bold tracking-tight">{t('complianceTimeline.title')}</h1>
                 <p className="text-muted-foreground mt-1">
-                    Track your journey toward ISO 27001 certification
+                    {t('complianceTimeline.subtitle')}
                 </p>
             </div>
 
-            <PageHelp content={pageHelp.timeline} pageKey="timeline" />
+            <PageHelp content={getPageHelp().timeline} pageKey="timeline" />
 
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -127,7 +129,7 @@ export default function ComplianceTimeline() {
                                 <TrendingUp className="h-5 w-5 text-primary" />
                             </div>
                             <div className="flex-1">
-                                <p className="text-sm text-muted-foreground">Overall Progress</p>
+                                <p className="text-sm text-muted-foreground">{t('complianceTimeline.summary.overallProgress')}</p>
                                 <p className="text-2xl font-bold">{overallProgress}%</p>
                                 <Progress value={overallProgress} className="mt-2 h-2" />
                             </div>
@@ -142,7 +144,7 @@ export default function ComplianceTimeline() {
                                 <CheckCircle2 className="h-5 w-5 text-green-600" />
                             </div>
                             <div>
-                                <p className="text-sm text-muted-foreground">Completed</p>
+                                <p className="text-sm text-muted-foreground">{t('complianceTimeline.summary.completed')}</p>
                                 <p className="text-2xl font-bold">{completedCount} <span className="text-sm font-normal text-muted-foreground">/ {totalCount}</span></p>
                             </div>
                         </div>
@@ -156,8 +158,8 @@ export default function ComplianceTimeline() {
                                 <Target className="h-5 w-5 text-blue-600" />
                             </div>
                             <div>
-                                <p className="text-sm text-muted-foreground">Current Phase</p>
-                                <p className="text-lg font-semibold truncate">{currentPhase?.title ?? 'All done!'}</p>
+                                <p className="text-sm text-muted-foreground">{t('complianceTimeline.summary.currentPhase')}</p>
+                                <p className="text-lg font-semibold truncate">{currentPhase?.title ?? t('complianceTimeline.summary.allCompleted')}</p>
                             </div>
                         </div>
                     </CardContent>
@@ -170,9 +172,9 @@ export default function ComplianceTimeline() {
                                 <Trophy className="h-5 w-5 text-yellow-600" />
                             </div>
                             <div>
-                                <p className="text-sm text-muted-foreground">Certification</p>
+                                <p className="text-sm text-muted-foreground">{t('complianceTimeline.summary.certification')}</p>
                                 <p className="text-lg font-semibold">
-                                    {overallProgress === 100 ? 'Ready!' : `${totalCount - completedCount} phases left`}
+                                    {overallProgress === 100 ? t('complianceTimeline.summary.ready') : t('complianceTimeline.summary.phasesRemaining', { count: totalCount - completedCount })}
                                 </p>
                             </div>
                         </div>
@@ -185,7 +187,7 @@ export default function ComplianceTimeline() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <Calendar className="h-5 w-5" />
-                        Certification Roadmap
+                        {t('complianceTimeline.roadmap.title')}
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -206,9 +208,9 @@ export default function ComplianceTimeline() {
                                     {/* Icon */}
                                     <div className="relative z-10 flex-shrink-0 mt-1">
                                         <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${
-                                            m.status === 'COMPLETED' ? 'bg-green-100 border-green-500' :
-                                            m.status === 'IN_PROGRESS' ? 'bg-blue-100 border-blue-500' :
-                                            m.status === 'SKIPPED' ? 'bg-yellow-100 border-yellow-400' :
+                                            m.status === 'COMPLETED' ? 'bg-green-100 dark:bg-green-500/20 border-green-500' :
+                                            m.status === 'IN_PROGRESS' ? 'bg-blue-100 dark:bg-blue-500/20 border-blue-500' :
+                                            m.status === 'SKIPPED' ? 'bg-yellow-100 dark:bg-yellow-500/20 border-yellow-400' :
                                             'bg-muted border-border'
                                         }`}>
                                             <Icon className={`h-5 w-5 ${config.color}`} />
@@ -225,11 +227,11 @@ export default function ComplianceTimeline() {
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-2 flex-wrap">
                                                     <span className="text-xs font-mono text-muted-foreground">
-                                                        Phase {m.phase_order}
+                                                        {t('complianceTimeline.roadmap.phase', { number: m.phase_order })}
                                                     </span>
-                                                    <Badge variant={config.badgeVariant}>{config.label}</Badge>
+                                                    <Badge variant={config.badgeVariant}>{t(config.label)}</Badge>
                                                     {overdue && (
-                                                        <Badge variant="destructive">Overdue</Badge>
+                                                        <Badge variant="destructive">{t('complianceTimeline.roadmap.overdue')}</Badge>
                                                     )}
                                                     {m.auto_source && m.auto_progress !== null && m.auto_progress !== undefined && m.status !== 'COMPLETED' && m.status !== 'SKIPPED' && (
                                                         <Badge variant="outline" className="font-mono">
@@ -246,7 +248,7 @@ export default function ComplianceTimeline() {
                                                 {m.auto_source && m.auto_progress !== null && m.auto_progress !== undefined && m.status !== 'COMPLETED' && m.status !== 'SKIPPED' && (
                                                     <div className="mt-3">
                                                         <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                                                            <span>System Progress</span>
+                                                            <span>{t('complianceTimeline.roadmap.systemProgress')}</span>
                                                             <span>{m.auto_detail}</span>
                                                         </div>
                                                         <Progress value={m.auto_progress} className="h-2" />
@@ -256,13 +258,13 @@ export default function ComplianceTimeline() {
                                                 {/* Dates */}
                                                 <div className="flex gap-4 mt-2 text-xs text-muted-foreground">
                                                     {m.target_date && (
-                                                        <span className={overdue ? 'text-red-600 font-medium' : ''}>
-                                                            Target: {formatDate(m.target_date)}
+                                                         <span className={overdue ? 'text-red-600 font-medium' : ''}>
+                                                            {t('complianceTimeline.roadmap.target')}: {formatDate(m.target_date)}
                                                         </span>
                                                     )}
                                                     {m.completed_date && (
                                                         <span className="text-green-600">
-                                                            Completed: {formatDate(m.completed_date)}
+                                                            {t('complianceTimeline.roadmap.completedOn')}: {formatDate(m.completed_date)}
                                                         </span>
                                                     )}
                                                 </div>
@@ -282,25 +284,25 @@ export default function ComplianceTimeline() {
                                                         size="sm"
                                                         variant="outline"
                                                         onClick={() => handleQuickStatus(m, 'IN_PROGRESS')}
-                                                        title="Start this phase"
+                                                        title={t('complianceTimeline.actions.startPhaseTitle')}
                                                     >
-                                                        Start
+                                                        {t('complianceTimeline.actions.start')}
                                                     </Button>
                                                 )}
                                                 {m.status === 'IN_PROGRESS' && (
                                                     <Button
                                                         size="sm"
                                                         onClick={() => handleQuickStatus(m, 'COMPLETED')}
-                                                        title="Mark as completed"
+                                                        title={t('complianceTimeline.actions.markCompleteTitle')}
                                                     >
-                                                        Complete
+                                                        {t('complianceTimeline.actions.complete')}
                                                     </Button>
                                                 )}
                                                 <Button
                                                     size="sm"
                                                     variant="ghost"
                                                     onClick={() => setEditingMilestone(m)}
-                                                    title="Edit milestone"
+                                                    title={t('complianceTimeline.actions.editMilestone')}
                                                 >
                                                     <Pencil className="h-4 w-4" />
                                                 </Button>
@@ -346,6 +348,7 @@ function EditMilestoneDialog({
     onSave: (data: Record<string, unknown>) => void;
     isLoading: boolean;
 }) {
+    const { t } = useTranslation();
     const [status, setStatus] = useState<MilestoneStatus>(milestone.status);
     const [targetDate, setTargetDate] = useState(toInputDate(milestone.target_date));
     const [completedDate, setCompletedDate] = useState(toInputDate(milestone.completed_date));
@@ -366,26 +369,26 @@ function EditMilestoneDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Edit: {milestone.title}</DialogTitle>
+                    <DialogTitle>{t('complianceTimeline.editDialog.title', { name: milestone.title })}</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-2">
-                        <Label>Status</Label>
+                        <Label>{t('complianceTimeline.editDialog.statusLabel')}</Label>
                         <Select value={status} onValueChange={(v) => setStatus(v as MilestoneStatus)}>
                             <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="NOT_STARTED">Not Started</SelectItem>
-                                <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                                <SelectItem value="COMPLETED">Completed</SelectItem>
-                                <SelectItem value="SKIPPED">Skipped</SelectItem>
+                                <SelectItem value="NOT_STARTED">{t('complianceTimeline.statusLabels.notStarted')}</SelectItem>
+                                <SelectItem value="IN_PROGRESS">{t('complianceTimeline.statusLabels.inProgress')}</SelectItem>
+                                <SelectItem value="COMPLETED">{t('complianceTimeline.statusLabels.completed')}</SelectItem>
+                                <SelectItem value="SKIPPED">{t('complianceTimeline.statusLabels.skipped')}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
 
                     <div className="space-y-2">
-                        <Label>Target Date</Label>
+                        <Label>{t('complianceTimeline.editDialog.targetDateLabel')}</Label>
                         <Input
                             type="date"
                             value={targetDate}
@@ -395,7 +398,7 @@ function EditMilestoneDialog({
 
                     {status === 'COMPLETED' && (
                         <div className="space-y-2">
-                            <Label>Completed Date</Label>
+                            <Label>{t('complianceTimeline.editDialog.completedDateLabel')}</Label>
                             <Input
                                 type="date"
                                 value={completedDate}
@@ -405,28 +408,28 @@ function EditMilestoneDialog({
                     )}
 
                     <div className="space-y-2">
-                        <Label>Notes</Label>
+                        <Label>{t('complianceTimeline.editDialog.notesLabel')}</Label>
                         <Textarea
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
-                            placeholder="Add notes about this milestone..."
+                            placeholder={t('complianceTimeline.editDialog.notesPlaceholder')}
                             rows={3}
                         />
                     </div>
 
                     {milestone.auto_source && milestone.auto_progress !== null && milestone.auto_progress !== undefined && (
                         <div className="rounded-md bg-muted p-3 text-sm">
-                            <p className="font-medium">Auto-calculated progress: {milestone.auto_progress}%</p>
+                            <p className="font-medium">{t('complianceTimeline.editDialog.autoProgress', { progress: milestone.auto_progress })}</p>
                             <p className="text-muted-foreground text-xs mt-1">{milestone.auto_detail}</p>
                         </div>
                     )}
 
                     <div className="flex justify-end gap-2 pt-2">
                         <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                            Cancel
+                            {t('complianceTimeline.editDialog.cancel')}
                         </Button>
                         <Button type="submit" disabled={isLoading}>
-                            {isLoading ? 'Saving...' : 'Save'}
+                            {isLoading ? t('complianceTimeline.editDialog.saving') : t('complianceTimeline.editDialog.save')}
                         </Button>
                     </div>
                 </form>

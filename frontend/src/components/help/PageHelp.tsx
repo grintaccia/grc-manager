@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { HelpCircle, ChevronDown, ChevronUp, X } from "lucide-react"
+import { useTranslation } from 'react-i18next'
 import { PageHelpContent } from "@/data/helpContent"
 
 interface PageHelpProps {
@@ -26,6 +27,7 @@ function setDismissed(pageKey: string, dismissed: boolean) {
 }
 
 export function PageHelp({ content, pageKey }: PageHelpProps) {
+    const { t } = useTranslation()
     const [visible, setVisible] = useState(false)
     const [expanded, setExpanded] = useState(false)
 
@@ -55,7 +57,7 @@ export function PageHelp({ content, pageKey }: PageHelpProps) {
                 className="text-muted-foreground hover:text-foreground gap-1.5 h-7 text-xs"
             >
                 <HelpCircle className="h-3.5 w-3.5" />
-                Aiuto
+                {t('help.button')}
             </Button>
         )
     }

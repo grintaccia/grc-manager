@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import { api } from "@/lib/api"
 import { Document } from "@/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -13,9 +14,10 @@ import { format, isBefore, addDays } from "date-fns"
 import { DocumentDialog } from "@/components/documents/DocumentDialog"
 import { toast } from "sonner"
 import { PageHelp } from "@/components/help/PageHelp"
-import { pageHelp } from "@/data/helpContent"
+import { getPageHelp } from "@/data/helpContent"
 
 export default function Documents() {
+    const { t } = useTranslation()
     const queryClient = useQueryClient()
     const [search, setSearch] = useState("")
     const [dialogOpen, setDialogOpen] = useState(false)
@@ -38,10 +40,10 @@ export default function Documents() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["documents"] })
             setDialogOpen(false)
-            toast.success("Document created successfully")
+            toast.success(t('documents.toasts.createSuccess'))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to create document")
+            toast.error(error.response?.data?.detail || t('documents.toasts.createError'))
         }
     })
 
@@ -53,10 +55,10 @@ export default function Documents() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["documents"] })
             setDialogOpen(false)
-            toast.success("Document updated successfully")
+            toast.success(t('documents.toasts.updateSuccess'))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to update document")
+            toast.error(error.response?.data?.detail || t('documents.toasts.updateError'))
         }
     })
 
@@ -67,10 +69,10 @@ export default function Documents() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["documents"] })
             setDocumentToDelete(null)
-            toast.success("Document deleted successfully")
+            toast.success(t('documents.toasts.deleteSuccess'))
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.detail || "Failed to delete document")
+            toast.error(error.response?.data?.detail || t('documents.toasts.deleteError'))
             setDocumentToDelete(null)
         }
     })
@@ -126,62 +128,62 @@ export default function Documents() {
         switch (status) {
             case 'APPROVED':
             case 'PUBLISHED':
-                return <Badge className="bg-green-500 hover:bg-green-600">Approved</Badge>
+                return <Badge className="bg-green-500 hover:bg-green-600">{t('documents.statusLabels.approved')}</Badge>
             case 'REVIEW':
-                return <Badge className="bg-yellow-500 hover:bg-yellow-500 text-black">In Review</Badge>
+                return <Badge className="bg-yellow-500 hover:bg-yellow-500 text-black">{t('documents.statusLabels.review')}</Badge>
             case 'DRAFT':
-                return <Badge variant="secondary">Draft</Badge>
+                return <Badge variant="secondary">{t('documents.statusLabels.draft')}</Badge>
             case 'ARCHIVED':
-                return <Badge variant="outline">Archived</Badge>
+                return <Badge variant="outline">{t('documents.statusLabels.archived')}</Badge>
             default:
                 return <Badge variant="outline">{status}</Badge>
         }
     }
 
-    if (isLoading) return <div className="p-8">Loading policies...</div>
+    if (isLoading) return <div className="p-8">{t('documents.loading')}</div>
 
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h2 className="text-3xl font-bold tracking-tight">Policy & Procedure Library</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t('documents.title')}</h2>
                 <Button onClick={openCreateDialog}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Add Document
+                    {t('documents.addDocument')}
                 </Button>
             </div>
 
-            <PageHelp content={pageHelp.documents} pageKey="documents" />
+            <PageHelp content={getPageHelp().documents} pageKey="documents" />
 
             {/* Document Stats */}
             <div className="grid gap-4 md:grid-cols-3">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Approved Policies</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('documents.stats.approved')}</CardTitle>
                         <CheckCircle2 className="h-4 w-4 text-green-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{approvedCount}</div>
-                        <p className="text-xs text-muted-foreground">Compliance baseline ready</p>
+                        <p className="text-xs text-muted-foreground">{t('documents.stats.approvedDesc')}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Upcoming Reviews</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('documents.stats.upcomingReviews')}</CardTitle>
                         <Clock className="h-4 w-4 text-orange-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{upcomingReviews}</div>
-                        <p className="text-xs text-muted-foreground">Reviews due in 15 days</p>
+                        <p className="text-xs text-muted-foreground">{t('documents.stats.upcomingReviewsDesc')}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Documents</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('documents.stats.total')}</CardTitle>
                         <FileText className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{documents?.length || 0}</div>
-                        <p className="text-xs text-muted-foreground">Policies, Procedures, Standards</p>
+                        <p className="text-xs text-muted-foreground">{t('documents.stats.totalDesc')}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -189,11 +191,11 @@ export default function Documents() {
             <Card>
                 <CardHeader>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <CardTitle>Document Inventory</CardTitle>
+                        <CardTitle>{t('documents.inventoryTitle')}</CardTitle>
                         <div className="relative w-full md:w-72">
                             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
-                                placeholder="Search policies..."
+                                placeholder={t('documents.searchPlaceholder')}
                                 className="pl-8"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -205,13 +207,13 @@ export default function Documents() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-[100px]">Code</TableHead>
-                                <TableHead>Title</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Reviewer</TableHead>
-                                <TableHead>Version</TableHead>
-                                <TableHead>Next Review</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead className="w-[100px]">{t('documents.table.code')}</TableHead>
+                                <TableHead>{t('documents.table.title')}</TableHead>
+                                <TableHead>{t('documents.table.status')}</TableHead>
+                                <TableHead>{t('documents.table.reviewer')}</TableHead>
+                                <TableHead>{t('documents.table.version')}</TableHead>
+                                <TableHead>{t('documents.table.nextReview')}</TableHead>
+                                <TableHead className="text-right">{t('documents.table.actions')}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -239,7 +241,7 @@ export default function Documents() {
                                     <TableCell>
                                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                             <Calendar className="h-3 w-3" />
-                                            {doc.next_review_date ? format(new Date(doc.next_review_date), "MMM d, yyyy") : "N/A"}
+                                            {doc.next_review_date ? format(new Date(doc.next_review_date), "dd/MM/yyyy") : "N/A"}
                                         </div>
                                     </TableCell>
                                     <TableCell className="text-right">
@@ -266,7 +268,7 @@ export default function Documents() {
                             {(filteredDocuments?.length === 0) && (
                                 <TableRow>
                                     <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
-                                        No documents found.
+                                        {t('documents.noResults')}
                                     </TableCell>
                                 </TableRow>
                             )}
@@ -289,17 +291,17 @@ export default function Documents() {
                 <Dialog open={documentToDelete !== null} onOpenChange={(open: boolean) => !open && cancelDelete()}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Delete Document</DialogTitle>
+                            <DialogTitle>{t('documents.deleteDialog.title')}</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete this document? This action cannot be undone.
+                                {t('documents.deleteDialog.message')}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <Button variant="outline" onClick={cancelDelete}>
-                                Cancel
+                                {t('common.actions.cancel')}
                             </Button>
                             <Button variant="destructive" onClick={confirmDelete} disabled={deleteMutation.isPending}>
-                                {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                                {deleteMutation.isPending ? t('common.states.deleting') : t('common.actions.delete')}
                             </Button>
                         </DialogFooter>
                     </DialogContent>
